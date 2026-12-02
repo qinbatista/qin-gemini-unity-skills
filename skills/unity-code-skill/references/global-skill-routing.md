@@ -6,17 +6,29 @@ The Skill library offers adaptable defaults. Use the approach that best solves t
 
 ## Choose by task
 
-Pick the result below, open its domain menu, then read the linked headings for that operation. Direct Skill calls start at their domain menu.
+Pick the result below, open its domain menu, then read the linked headings for that operation. Direct Skill calls start at their domain menu. Open [Unity Tech Explain](../../unity-tech-explain-skill/SKILL.md) whenever the user asks for a Unity explanation, including when another domain supplies the technical answer. Before finishing a Unity task, [review the affected runtime costs](../../unity-performance-skill/SKILL.md#review-every-unity-task).
 
 | Requested result | Start here |
 | --- | --- |
+| Explain how a Unity Skill, concept, code path or Editor workflow works and how to use it | [Unity Tech Explain](../../unity-tech-explain-skill/SKILL.md#write-the-answer) |
 | Implement, fix or review C#, gameplay ownership, Jobs, GC, SDKs or serialization | [Code](../SKILL.md) |
+| Connect a server, change a backend endpoint or apply server-sent gameplay values | [Choose the owner for server data](so-data-controller.md#choose-the-owner-for-server-data) |
+| Design ScriptableObject data, share values across Controllers or evolve a save schema | [SO contracts and old-format replay](scriptableobject-data-contracts.md#design-and-review-a-data-owner) |
+| Read or assign a property on an SO in one of five storage modes | [SODataController template and adapters](so-data-controller.md#choose-one-mode-per-domain) · [Run the pickup walkthrough](so-data-controller.md#run-the-pickup-walkthrough) |
+| Repeated whole-file writes or uploads after small gameplay edits | [Dirty LocalFile checkpoints, backup notifications and measured I/O](so-data-controller.md#batch-whole-file-saves) |
+| Back up an offline-first save to an optional cloud provider | [Choose the data owner](so-data-controller.md#choose-the-owner-for-server-data), then follow [local-first cloud saves](local-first-cloud-saves.md#implement-a-local-first-save) for that save's backup. |
 | Place or move assets, or inspect, import or compress an image, including 2D Sprites, 3D textures and UI art | [Assets](../../unity-assets-skill/SKILL.md) |
-| Build or repair a screen, input, localization, layout or safe-area settings | [UI](../../unity-ui-skill/SKILL.md) |
+| Right-size a world sprite at 1,000 PPU, extend terrain or a tree trunk, or resize a button or panel from one backing | [World sprites](../../unity-assets-skill/SKILL.md#choose-an-operation) · [UI artwork](../../unity-ui-skill/SKILL.md#choose-an-operation) · [Replay the image examples](../../unity-performance-skill/references/performance-cases.md#replay-the-image-optimization-examples) |
+| Build or repair a UI Toolkit screen, use the common screen record, or reflow a portrait game into landscape | [Unity UI](../../unity-ui-skill/SKILL.md) for layout, artwork, localization and input |
+| Adapt or test iPhone Duo outer and inner displays, cold launch, live folding or physical touch | [Unity iPhone Duo](../../unity-iphone-duo-skill/SKILL.md) |
 | Author motion, fix a jittering gait or sliding foot, or change Animator, 2D rig, Spine or 3D clip playback | [Animation](../../unity-animation-skill/SKILL.md) |
-| Change particles, a shader, material lighting, emission or overdraw | [Effects](../../unity-effects-skill/SKILL.md) |
+| Create or verify 2D water flow, a water spell, a waterfall or fluid collisions | [Effects operations for simulated water](../../unity-effects-skill/SKILL.md#choose-an-operation) |
+| Preview a star field, aurora or explicitly requested animated material study | [Effects operations for material studies](../../unity-effects-skill/SKILL.md#choose-an-operation) |
+| Create a 2D Sprite Lit shader or a 3D mesh shader | [Effects shader operations](../../unity-effects-skill/SKILL.md#choose-an-operation) |
+| Change particles, VFX Graph, Shader Graph, material lighting, emission, overdraw or motion inside an effect | [Effects](../../unity-effects-skill/SKILL.md) |
 | Reproduce a fault, choose a runner, profile a frame or verify runtime behavior | [Testing](../../unity-testing-skill/SKILL.md) |
-| Optimize CPU, GC, GPU time, texture size or an unexplained frame spike | [Optimization by cost](#optimize-by-cost) |
+| Choose a simulation or physics model, remove recurring work, reuse effects, or manage asset lifetimes | [Performance](../../unity-performance-skill/SKILL.md) |
+| Diagnose CPU, GC, GPU time, texture size or an unexplained frame spike | [Optimization by cost](#optimize-by-cost) |
 | Build a Player for testing, or verify a package already produced | [Build](../../unity-testing-skill/SKILL.md#test-packaging) or [inspect an existing package](../../unity-testing-skill/SKILL.md#existing-test-package) |
 | Configure scene lighting, a 2D or 3D system, Player Settings or release distribution | [Project settings and release](#project-settings-and-release) |
 
@@ -24,12 +36,13 @@ Add a second domain for an actual dependency, change or proof. Audit any Unity i
 
 ## Optimize by cost
 
-Pick the measured symptom. For a change bind the workload, target and acceptance metric, then replay under the same conditions.
+Use [Unity Performance](../../unity-performance-skill/SKILL.md#choose-an-operation) for runtime code and architecture decisions. Pick the measured symptom. For a change bind the workload, target and acceptance metric, then replay under the same conditions.
 
 | Evidence or question | Next operation |
 | --- | --- |
 | Slow frame with unknown cause, cold start or growth on scene reentry | Use [Testing](../../unity-testing-skill/SKILL.md#choose-an-operation) for frame pacing and memory first. Use the observed CPU, GPU, loading or residency evidence to select one owner. |
 | Managed allocations, Job scheduling, recurring CPU work or unreleased leases | Use [Code](../SKILL.md#choose-an-operation) for the allocating operation, Job boundary or resource lifetime. Calibrate an allocation claim. |
+| Repeated SO instances, whole-file saves, queued cloud writes or match updates | [Audit storage cost by mode](so-data-controller.md#audit-storage-cost-by-mode). Count changed and unchanged assignments separately at the file, provider or remote consumer. |
 | Texture download size, GPU format, atlas residency or Crunch | Use [Assets](../../unity-assets-skill/SKILL.md#choose-an-operation) for the target format and actual consumer. Measure delivery bytes and residency separately. |
 | Shader cost, transparent overdraw, particles or concurrent effect load | Use [Effects](../../unity-effects-skill/SKILL.md#choose-an-operation) for the actual renderer and matched native load. |
 
@@ -41,7 +54,7 @@ Use the installed Unity or package version's official guidance for uncovered eng
 
 ## Read one section
 
-The [reader](../scripts/read_topic.py) takes no arguments for the task menu, a menu fragment on its own, a domain for its operation menu, or a domain and quoted link for a section and its inherited instructions. A bare Markdown reference lists headings. Open linked data, code or artwork directly when required. Domain names are `code`, `assets`, `ui`, `animation`, `effects` and `testing`. Resolve `<pack>` to the installed group or the plugin's `skills` directory.
+The [reader](../scripts/read_topic.py) takes no arguments for the task menu, a menu fragment on its own, a domain for its operation menu, or a domain and quoted link for a section and its inherited instructions. A bare Markdown reference lists headings. Open linked data, code or artwork directly when required. Domain names are `code`, `assets`, `ui`, `animation`, `effects`, `testing`, `performance` and `tech-explain`. Resolve `<pack>` to the installed group or the plugin's `skills` directory.
 
 ```text
 macOS/Linux: python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" assets "references/texture-intake.md#size-new-world-art"
@@ -53,7 +66,9 @@ Windows PowerShell: py -3 -B "<pack>/unity-code-skill/scripts/read_topic.py" ass
 For a standalone installation, append this paragraph to your Codex user `developer_instructions`.
 
 ```text
-For Unity or C# work, follow the current project's startup and source-owner rules, then read ~/.agents/skills/qin-unity-skills/unity-code-skill/references/global-skill-routing.md and open the domain entry and sections for the task. Add a second owner only when needed for a dependency, change or verification.
+For Unity or C# work, follow the current project's startup and source-owner rules, then read ~/.agents/skills/qin-unity-skills/unity-code-skill/references/global-skill-routing.md and open the domain entry and sections for the task. Before completing any Unity task, follow the runtime cost review in unity-performance-skill. Use the specialist sections that fit the affected path.
+
+Whenever the user asks to explain a Unity Skill, concept, code, feature, or Editor workflow, read ~/.agents/skills/qin-unity-skills/unity-tech-explain-skill/SKILL.md and apply its three-section answer format. This applies even when the user does not name a Skill or the explanation is part of a larger request. Use an explicitly requested format when provided.
 ```
 
-The general Qin pack also discovers this guide. Use its Code and Verify entries for shared writing and evidence standards.
+If the general Qin pack already routes Unity work here, append only the explanation paragraph. Verify it in a fresh Codex session with an ordinary Unity explanation request. Use the general pack's Code and Verify entries for shared writing and evidence standards.

@@ -1,5 +1,13 @@
 # Runtime and artifact evidence
 
+## Capture the active display
+
+On multi-display hardware, enumerate displays immediately before capture, select the active panel explicitly and compare the image dimensions and orientation with the running game window. A default screenshot can come from the inactive primary display. Open the image and confirm the expected game scene is visible. On iPhone Duo, finish the inner batch, capture the same mounted flow across one physical close, then finish the outer batch. Record opposite-direction and repeated transfers as local replay. Follow the [physical batch sequence](../../unity-iphone-duo-skill/SKILL.md#run-the-device-sequence). For an edge-to-edge toolbar, inspect the last row of the real pane for exposed scenery, including when the system reports a bottom inset. Record the distance between each adjacent pair of targets, the group center, each slot’s clearance and each icon’s painted height. Check them against the authored grouping at the current scale. Pick every slot in the running game and confirm its own tool view or action. Review the unobstructed Player frame and read diagnostic errors from its device log.
+
+For physical XCTest interactions, wait for the game window to finish activation. An app-switcher thumbnail can contain readable game controls while XCTest already reports the app in the foreground. Compare the window bounds and display scale with the reviewed screen, then locate the visible control and anchor the touch to that window. Verify the expected page, modal or gameplay state after the touch. A sent event alone supplies no evidence that the player action reached its target.
+
+On a device layout regression, pair before and after frames of the same scene, display and orientation. Record foreground rail clearance separately from background coverage. For a projected play object, measure its painted diameter in two gameplay stages and record an off-center input with its visible result. Use the receiving game's declared composition to select thresholds.
+
 ## Verify the actual inputs and runner
 
 Record the source revision, Editor and package versions, scene and formal entry, fixture, platform and ABI, effective profile and observer. Bind a compiled observer or driver to the harness source that actually built it. Reopen serialized bindings or the real exported artifact before expensive replay. Reuse a warm environment only while its inputs still match. Sync changed allowed files, preserve unchanged identities and separate startup, import, test, rendering and evidence times.
@@ -24,7 +32,11 @@ Use the game's selected profile and approved defaults for packages and isolated 
 
 Before delivery, read back the exact APK, AAB, IPA or other target artifact and its effective manifest or `Info.plist` where applicable. Verify names and authored icon bindings, then read installed identity when the test uses an installation. Record evidence from the exact artifact. Keep device or simulator twins, native store outcomes, test providers and built-but-unrun artifacts individually attributable. Use the actual startup, an applicable navigation round trip and the requested playable path when the receiving release requires a smoke test.
 
+When a foldable display is affected, verify an ordinary cold launch on the already-open display and a display transfer in the same running process. Compare the visible application window with the active pane before checking painted bounds or touch coordinates. Record any compatibility window or letterboxing as a separate native result.
+
 ## Observe the native runtime
+
+Follow the receiving game’s selected test target for each platform. For a task-owned Android virtual device, bind screenshots and interactions to its AVD, serial and installed build. After testing, stop and delete the guest and verify removal of its serial, writable disk and descriptor.
 
 - Watch startup and the changed flow for frame and process continuity. Inspect bounded logs and distinguish managed exceptions, native crashes, OS termination, hangs and expected shutdown. Keep the first actionable diagnostic and rerun the real trigger after repair.
 - Keep routine loop and callback logging quiet at its producer, including repeated formatting. Enable narrow diagnostics for a bounded case. Measure idle and active output and check the actual exported profile or installed settings. Restore diagnostic state and preserve useful lifecycle summaries and failures.

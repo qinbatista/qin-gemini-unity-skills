@@ -1,0 +1,226 @@
+{
+  "seed": 29411,
+  "graphics": [
+    "6000.6.7f1",
+    "Apple M3 Max",
+    "Metal"
+  ],
+  "solverManifestSha256": "c0f60e82b5b25b43321342bc157815725903ad015ba52b877fbc1a7a7fe1c228",
+  "sourceFrameFixtures": {
+    "fluid-mixer-files.json": "c0f60e82b5b25b43321342bc157815725903ad015ba52b877fbc1a7a7fe1c228",
+    "QinFluidReplay.cs": "b0da53bd7cd590cd3a5e957d8b2f10a6263b3994a3ba07c8fa3338d18b6e7b34",
+    "QinChannelReplay.cs": "829b538649faf16d15bf27408d6f0994e682ade96c671ae807a72c904f5d06d3",
+    "QinWaterInletReplay.cs": "d749219a6c8cca23e923f0530c098dea7b96e8ec9bf1d05d98154c28d4034bf2",
+    "QinFluidApplicationReplay.cs": "7464a13a7c5fe3b300376ee5a57028b01280fa7cebbe9f00fb5082f1acfa6f58"
+  },
+  "receiverPaths": [
+    "Assets/QinFluidMixer",
+    "Assets/Effects/Liquid"
+  ],
+  "pairedCaptures": {
+    ".bin": {
+      "matched": 875,
+      "total": 875
+    },
+    ".png": {
+      "matched": 2940,
+      "total": 2940
+    }
+  },
+  "films": {
+    "PlanarRipples": {
+      "file": "assets/fluid-subjects/PlanarRipples.mp4",
+      "frames": 84,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "0489c39ae88c41a84878b52ed5ae8581907f670512a6adbe41a68fd3a12fa0be",
+      "sourceFrameDigest": "10e41e92fffc57bba465de36de9b50dcf3b0e7abe9aea5e99cfe065c3e5ed3ed"
+    },
+    "FallingMass": {
+      "file": "assets/fluid-subjects/FallingMass.mp4",
+      "frames": 84,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "dbe8d8b17a5a1eb1a486e5991fc9f543b121fc401f6b568ec03a717e699ee376",
+      "sourceFrameDigest": "58c7f2142eff4291dc6af05533f066d362a70f2ecfa019776655e51e5a2c30cc"
+    },
+    "FreeJet": {
+      "file": "assets/fluid-subjects/FreeJet.mp4",
+      "frames": 84,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "c10d68979d9b31f9a1e9ff893d48ef41b8e665ad49de7a70572485ef43333c5f",
+      "sourceFrameDigest": "265f9da9c8909d06dbdaf2be42ed66ac9c3753e38d902ab25e14ec6f695f0b6b"
+    },
+    "RockImpact": {
+      "file": "assets/fluid-subjects/RockImpact.mp4",
+      "frames": 84,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "6c546d6883b81c32451bdf55b6b8f04627f19645889999b155f7391ad8ec1186",
+      "sourceFrameDigest": "21335a126f0b7db42c06cc3bc75ced6aa2700c7d1f43fc8c81def337cf8c7197"
+    },
+    "OpposedJets": {
+      "file": "assets/fluid-subjects/OpposedJets.mp4",
+      "frames": 84,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "4b9efd7d6de41102e2675c05f3d5752051d05cefd6c19bbe1d147c9391e80d51",
+      "sourceFrameDigest": "3a69039c833f3d7d491f44b23002079e9f90a06332321275c27297a41b5c0fb9"
+    },
+    "Waterfall": {
+      "file": "assets/fluid-subjects/Waterfall.mp4",
+      "frames": 84,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "97a43031a8034c808815842380b16bfb52e3ceb110c466f77c4c7fbc9e65e67d",
+      "sourceFrameDigest": "7dcdc21083f57232349c61b402d2c87e3212b5784c6498ad5289f939ae9dd86b"
+    },
+    "Vortex": {
+      "file": "assets/fluid-subjects/Vortex.mp4",
+      "frames": 84,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "ca59eed632c40e105f15f2acae20b02dffdeb7e254ef20202ac3c6f7295a14d6",
+      "sourceFrameDigest": "5428fb7b6c7c3a1425476eef58c3a41a72ff111f4f3d616d10db5d8c1ae551e8"
+    },
+    "Curtain": {
+      "file": "assets/fluid-curtain.mp4",
+      "frames": 92,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "f77e8a32a03066cf49d168cf1476a70ddfa4bfc268204c9e14ec47579acaab6e",
+      "sourceFrameDigest": "769b9edc972876ca0097d06d430159740832b79ff3fc53c4a8ea139950cb93a6"
+    },
+    "Waterfall2D": {
+      "file": "assets/fluid-waterfall.mp4",
+      "frames": 292,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "7c8a787e949ee78face7c3e57af4ec0c85b0a06cd85354c5ca2b3566aaf979ea",
+      "sourceFrameDigest": "81b5d215678e1961e6e990c62a0fd21cd19520f30e0429bd8a0a80c6b8815fc5"
+    },
+    "RiverCurrent": {
+      "file": "assets/fluid-subjects/RiverCurrent.mp4",
+      "frames": 256,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "df35d384316eb144ef2309852c27bd84d0f6ac262c0fa9806f34df6c485a6c06",
+      "sourceFrameDigest": "16e0495ddbb946213a112ad2bfd49086c522cc34143195485adc29df18739914"
+    },
+    "ShoreWash": {
+      "file": "assets/fluid-subjects/ShoreWash.mp4",
+      "frames": 256,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "764c9bf440712cd6392436c934039ce1a3e0749b9200c11d5911cb5623234b0c",
+      "sourceFrameDigest": "74990203eb56436ab7b888daf0a316718fd9cc9484d6ed1548e93b84869ec4c8"
+    },
+    "BasinSlosh": {
+      "file": "assets/fluid-subjects/BasinSlosh.mp4",
+      "frames": 256,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "d955cb96c21df96a7eb29b423763645d7821b068c79328addb8ff9033e737c9a",
+      "sourceFrameDigest": "e884e4a076192cfbabf0e9102afed6b670b13f0f40fe80db5cd39648ff7d77ca"
+    },
+    "CoveWash": {
+      "file": "assets/fluid-subjects/CoveWash.mp4",
+      "frames": 256,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "2ccb478362cd0a194c3be24b0a5876bda487ea9746a22cc9c8a24b973b3cb785",
+      "sourceFrameDigest": "87c09c32c0f8e30a6570c4067e27dd0fb51d81b05a20c06e3923c301d6da8872"
+    },
+    "RainOnPool": {
+      "file": "assets/fluid-subjects/RainOnPool.mp4",
+      "frames": 114,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "b7173048a115570c8a99b1d4ab358395f47a5408621f762207a9ff6bd2a19866",
+      "sourceFrameDigest": "b633ca453f854f6ec8e876dde741c8bea5d0bbdb5527f4cd1b38d6d86ffd2399"
+    },
+    "LedgeDrip": {
+      "file": "assets/fluid-subjects/LedgeDrip.mp4",
+      "frames": 114,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "9bc7a413338f7605c2e5aec04f1e856fcfa3202be4176cd2de29e1bd585ab212",
+      "sourceFrameDigest": "d4f9839eeb559b52bc8a02b189732012dcb6d3047118b383ed8076256dc5ca28"
+    },
+    "SpringFountain": {
+      "file": "assets/fluid-subjects/SpringFountain.mp4",
+      "frames": 114,
+      "fps": 30,
+      "width": 960,
+      "height": 540,
+      "sha256": "779b024238fe0bea5530113c2e01264f90e374dab76f890678b2cd75fc607ed4",
+      "sourceFrameDigest": "dbb8a9fc43f31b96557bec6f5c67112cd9f256071dc485a0e1fdcc206de9d180"
+    }
+  },
+  "valveControl": {
+    "file": "assets/fluid-subjects/WaterfallValveControl.mp4",
+    "sha256": "5dd42f9765d23793fb6cbef5342cbfe7cbc72691c30722ce17284555d88fdcf1",
+    "frames": 292,
+    "width": 1920,
+    "height": 588,
+    "fps": 30,
+    "sourceHashes": {
+      "QinFluidApplicationReplay.cs": "7464a13a7c5fe3b300376ee5a57028b01280fa7cebbe9f00fb5082f1acfa6f58",
+      "fluid_application_checks.py": "6773de95b8b8f7a6d22724759528df74247d9d7c2ba46535f0155cf41fed760a",
+      "fluid_preview.py": "e7b3aa92c84b1f80029da2b303f46d15a0bae4be90463e588d823f6e13a77209",
+      "replay_fluids.py": "acd699b36f35614a72b72a0a74d0338da02affd4553aad994f8a35a55cd0d374",
+      "unity_cli_daily.py": "4fba0250992c99e9e1fe30409c9fe001c5e0f787ed8e3ce1d836d70f0d1e2938"
+    },
+    "pair": {
+      "png": {
+        "count": 613,
+        "sha256OfNamesAndContentHashes": "fe68a4222013f43caa25fe127bddbd02a80cfede9fca40bbea3cf80dd8907f7a"
+      },
+      "gpu": {
+        "count": 52,
+        "sha256OfNamesAndContentHashes": "f32e8ea39a6ef1fb9aef38421d8e918b311e5287fd21f6fbcb418b360f1b9860"
+      }
+    },
+    "measurements": {
+      "earlyCloseSeconds": 2.4,
+      "normalCloseSeconds": 7.4,
+      "matchedBeforeCloseFrame": 66,
+      "sampleFrames": [
+        81,
+        96,
+        132,
+        162
+      ],
+      "earlyLiveParcels": [
+        317,
+        210,
+        0,
+        0
+      ],
+      "normalLiveParcels": [
+        384,
+        384,
+        384,
+        384
+      ],
+      "earlyClosureMatchesDryAtFrame": 162
+    }
+  },
+  "sourceFrameDigestAlgorithm": "SHA-256 of sorted UTF-8 frame names followed by NUL and the binary SHA-256 of each PNG."
+}

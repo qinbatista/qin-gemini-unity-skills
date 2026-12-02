@@ -60,6 +60,8 @@ def main(arguments):
         return 127
 
     environment = dict(os.environ, UNITY_NO_UPDATE_CHECK="1", UNITY_NON_INTERACTIVE="1", UNITY_NO_CONSENT_PROMPT="1", UNITY_NO_PAGER="1")
+    environment.setdefault("DOTNET_EnableDiagnostics", "0")
+    environment.setdefault("COMPlus_EnableDiagnostics", "0")
     state_path = Path.home() / ".unity" / "yofa-cli-update" / "checks.sqlite3"
     try:
         check_update(executable, environment, state_path)

@@ -208,7 +208,7 @@ def build_global_unity_routing(upstream_root, mirrored_skills):
     text = source_path.read_text(encoding="utf-8")
     body = text.split("## Require routing across projects", 1)[0].rstrip()
     body = body.replace("# Unity Skill routing", "# Unity Skill routing (Antigravity / Gemini)")
-    body = body.replace("(contributing.md", "(../../unity-code-skill/references/contributing.md")
+    body = re.sub(r"\]\((?![./]|https?://|#)([^/()]+\.md(?:#[^()]*)?)\)", r"](../../unity-code-skill/references/\1)", body)
     body = body.replace("(../SKILL.md", "(../../unity-code-skill/SKILL.md")
     body = body.replace("(../scripts/read_topic.py)", "(../../unity-code-skill/scripts/read_topic.py)")
     body = body.replace("<pack>/unity-code-skill/scripts/read_topic.py", "~/.gemini/config/skills/unity-code-skill/scripts/read_topic.py")

@@ -1,0 +1,959 @@
+#pragma kernel ResetLiquid
+#pragma kernel ResetWave
+#pragma kernel StepWave
+#pragma kernel ProjectWaterline
+#pragma kernel PredictPositions
+#pragma kernel ClearCells
+#pragma kernel IndexParticles
+#pragma kernel MeasureDensity
+#pragma kernel ProjectPressure
+#pragma kernel UpdateVelocities
+#pragma kernel ReconstructFilm
+
+// A fixed-size spatial grid stores sorted membership in a bitset. Iteration order is
+// independent of thread execution order, and dense cells cannot drop neighbors.
+#define PARTICLES 384
+#define CELL_COUNT_X 25
+#define CELL_COUNT_Y 18
+#define WORDS_PER_CELL 13
+#define CELL_COUNT (CELL_COUNT_X * CELL_COUNT_Y)
+#define CELL_WORDS (CELL_COUNT * WORDS_PER_CELL)
+#define MASK_WORDS (PARTICLES / 32)
+#define AXIS_BINS 96
+#define GRID_WORDS (CELL_WORDS + 3 * AXIS_BINS * MASK_WORDS)
+#define FIELD_WIDTH 256
+#define FIELD_HEIGHT 176
+#define WAVE_WIDTH 128
+#define WAVE_HEIGHT 64
+
+static const float StepSeconds = 1.0 / 90.0;
+static const float Start = .10;
+static const float CellSize = .25;
+static const float Radius = .182;
+static const float RestDensity = 4.6;
+static const float Floor = .040;
+// Keep the birth ticks and age local even during long-running scene effects.
+static const uint FeedLifeTicks = 162u;
+static const uint FeedClockTicks = FeedLifeTicks * 4096u;
+static const uint FoldPeriodTicks = FeedLifeTicks * 4u;
+static const float2 FieldOrigin = float2(-3.0, -.68);
+static const float2 FieldSize = float2(6.0, 4.18);
+
+struct Particle
+{
+    float4 placement;   // Position and birth time. A negative time is inactive.
+    float4 motion;      // Velocity and amount carried into the airborne spray.
+};
+
+struct NeighborCursor
+{
+    int2 cell;
+    uint offset;
+    uint cellIndex;
+    uint words;
+    uint bits;
+    uint wordIndex;
+    uint3 supportBase;
+};
+
+RWStructuredBuffer<Particle> _Particles;
+RWStructuredBuffer<float4> _Predictions;
+RWStructuredBuffer<float4> _Corrections;
+RWStructuredBuffer<float2> _Density;
+RWStructuredBuffer<uint> _Cells;
+RWTexture2D<float4> _Film;
+RWTexture2D<float4> _Spray;
+RWStructuredBuffer<uint> _Impulses;
+Texture2D<float2> _WaveRead;
+RWTexture2D<float2> _WaveWrite;
+RWTexture2D<float2> _Waterline;
+
+float _Seconds;
+float _AdmissionUntil;
+uint _Seed;
+int _Feed;
+int _WavesEnabled;
+int _SprayEnabled;
+int _FreeFlight;
+int _ContinuousFeed;
+int _FeedOpen;
+uint _FeedTick;
+int _BuildSupportMasks;
+int _IndexPressure;
+float _Duration;
+float _FeedDuration;
+int _DropCount;
+float _DropSpan;
+float _RainExposure;
+float _CurtainHold;
+float _Strength;
+float _Gravity;
+float _Swirl;
+float3 _Origin;
+float3 _Velocity;
+float4 _Obstacle;
+float _PressureScale;
+float2 _FlowTimes;
+
+// Broadphase bins for the solver are private to the pressure pass.
+float2 PressureCoordinate(float3 p)
+{
+    return float2(p.x, p.y + .32 * p.z);
+}
+
+float Uniform(uint i, uint channel)
+{
+    uint hash = (_Seed ^ (i + 9u) * 747796405u) + channel * 2891336453u;
+    hash = ((hash >> ((hash >> 28u) + 4u)) ^ hash) * 277803737u;
+    return float((hash >> 22u) ^ hash) * (1.0 / 4294967295.0);
+}
+
+int2 GridCell(float2 position)
+{
+    return int2(floor((position - FieldOrigin) / CellSize));
+}
+
+NeighborCursor BeginSearch(float2 position)
+{
+    NeighborCursor cursor = (NeighborCursor)0;
+    cursor.cell = GridCell(position) - 1;
+    return cursor;
+}
+
+uint AxisBin(float coordinate)
+{
+    return (uint)clamp((int)floor((coordinate + 3.0) * 16.0), 0, AXIS_BINS - 1);
+}
+
+uint MaskAddress(uint axis, uint bin)
+{
+    return CELL_WORDS + (axis * AXIS_BINS + bin) * MASK_WORDS;
+}
+
+NeighborCursor BeginPressureSearch(float3 position)
+{
+    NeighborCursor cursor = BeginSearch(PressureCoordinate(position));
+    if (_BuildSupportMasks != 0)
+        cursor.supportBase = uint3(MaskAddress(0u, AxisBin(position.x)), MaskAddress(1u, AxisBin(position.y)),
+            MaskAddress(2u, AxisBin(position.z)));
+    return cursor;
+}
+
+bool NextNeighbor(inout NeighborCursor cursor, out uint id)
+{
+    while (cursor.bits != 0u || cursor.words != 0u || cursor.offset < 9u)
+    {
+        if (cursor.bits != 0u)
+        {
+            uint bit = firstbitlow(cursor.bits);
+            cursor.bits &= cursor.bits - 1u;
+            id = cursor.wordIndex * 32u + bit;
+            return true;
+        }
+        if (cursor.words != 0u)
+        {
+            cursor.wordIndex = firstbitlow(cursor.words);
+            cursor.words &= cursor.words - 1u;
+            cursor.bits = _Cells[cursor.cellIndex + cursor.wordIndex + 1u];
+            if (cursor.supportBase.x != 0u)
+                cursor.bits &= _Cells[cursor.supportBase.x + cursor.wordIndex]
+                    & _Cells[cursor.supportBase.y + cursor.wordIndex] & _Cells[cursor.supportBase.z + cursor.wordIndex];
+            continue;
+        }
+        int2 cell = cursor.cell + int2(cursor.offset % 3u, cursor.offset / 3u);
+        cursor.offset++;
+        if (any(cell < 0) || any(cell >= int2(CELL_COUNT_X, CELL_COUNT_Y)))
+            continue;
+        cursor.cellIndex = uint(cell.y * CELL_COUNT_X + cell.x) * WORDS_PER_CELL;
+        cursor.words = _Cells[cursor.cellIndex];
+    }
+    id = 0u;
+    return false;
+}
+
+float2 WaveUv(float2 xz)
+{
+    return xz / float2(6.0, 3.2) + .5;
+}
+
+int2 WavePixel(float2 xz)
+{
+    return clamp(int2(WaveUv(xz) * float2(WAVE_WIDTH, WAVE_HEIGHT)), 0, int2(WAVE_WIDTH - 1, WAVE_HEIGHT - 1));
+}
+
+float3 Contain(float3 predicted)
+{
+    if (_Obstacle.w > 0.0)
+    {
+        float3 difference = predicted - _Obstacle.xyz;
+        float distance = length(difference);
+        float radius = _Obstacle.w + .028;
+        if (distance < radius)
+        {
+            float3 normal = distance > .0001 ? difference / distance : float3(0.0, 1.0, 0.0);
+            predicted += (radius - distance) * normal;
+        }
+    }
+    predicted.y = max(Floor, predicted.y);
+    return predicted;
+}
+
+float Birth(uint id)
+{
+    float u = (float(id) + .5) / PARTICLES;
+    float phase = lerp(u, (asin(2.0 * u - 1.0) / 3.14159265) + .5, .63);
+    float first = min(Start, .47 * _FeedDuration);
+    float birth = lerp(first, _FeedDuration, phase);
+    if (_Feed == 8)
+        birth = .14 + (id + .25 + .35 * Uniform(id, 29u)) / max(1, _DropCount) * max(.01, _FeedDuration - .14);
+    return birth;
+}
+
+float3 DropOffset(uint id)
+{
+    // Equal-volume shells filled with approximately equidistant Fibonacci sites.
+    // The permutation admits every shell throughout the fill and has no duplicate site.
+    uint site = (id * 73u) % PARTICLES;
+    uint shell = site < 3u ? 0u : site < 25u ? 1u : site < 83u ? 2u : site < 197u ? 3u : 4u;
+    uint first = shell == 0u ? 0u : shell == 1u ? 3u : shell == 2u ? 25u : shell == 3u ? 83u : 197u;
+    uint count = shell == 0u ? 3u : shell == 1u ? 22u : shell == 2u ? 58u : shell == 3u ? 114u : 187u;
+    float height = 1.0 - 2.0 * (float(site - first) + .5) / float(count);
+    float angle = (site - first) * 2.39996323 + shell * 1.412 + 6.28318531 * Uniform(0u, 11u);
+    float radius = shell == 0u ? .151 : shell == 1u ? .322 : shell == 2u ? .513 : shell == 3u ? .710 : .907;
+    float ring = sqrt(saturate(1.0 - height * height));
+    return (radius + .008 * (Uniform(id, 2u) - .5)) * float3(ring * cos(angle), height, ring * sin(angle));
+}
+
+float CurtainAngle(uint id)
+{
+    return 6.2831853 * frac((float(id) + .5) * .61803399) + .049 * (Uniform(id, 17u) - .5);
+}
+
+float2 CurtainWall(float angle, float height, float closure)
+{
+    float roof = smoothstep(.96, 1.54, height);
+    float r = lerp(1.02 - .49 * roof, .10, closure);
+    return float2(r * cos(angle), (.45 - .13 * roof - .13 * closure) * sin(angle));
+}
+
+Particle Emit(uint id, float birth)
+{
+    float angle = float(id) * 2.39996323 + .24 * (Uniform(id, 1u) - .5);
+    float2 direction = float2(cos(angle), sin(angle));
+    float2 disk = direction * sqrt(Uniform(id, 2u));
+    float vertical = 2.0 * Uniform(id, 3u) - 1.0;
+    float3 position = _Origin;
+    float3 velocity = _Velocity * sqrt(_Strength);
+    if (_Feed == 1)
+    {
+        float3 site = DropOffset(id);
+        float sinceOpening = birth - min(Start, .47 * _FeedDuration);
+        // Inlet sites travel with the falling mass during admission; older sites do not overlap newborn ones.
+        position += site * float3(.37, .35, .32) + velocity * sinceOpening;
+        position.y -= .5 * _Gravity * sinceOpening * sinceOpening;
+        velocity.y -= _Gravity * sinceOpening;
+        velocity.xz += .075 * float2(site.z, -site.x);
+    }
+    else if (_Feed == 2 || _Feed == 3 || _Feed == 7)
+    {
+        // A round nozzle section is perpendicular to the actual launch vector.
+        float3 axis = length(velocity) > .002 ? normalize(velocity) : float3(1, 0, 0);
+        float3 hint = abs(axis.z) < .85 ? float3(0, 0, 1) : float3(0, 1, 0);
+        float3 up = normalize(cross(hint, axis));
+        float3 side = cross(axis, up);
+        float width = _Feed == 7 ? .022 : _Feed == 3 ? .116 : .139;
+        position += (up * disk.x + side * disk.y) * width + axis * (.045 * vertical);
+        float mixing = _Feed == 7 ? .20 : 1.0;
+        velocity += mixing * (up * (.12 * disk.x) + side * (.19 * disk.y));
+        if (_Feed == 3 && (id & 1u) != 0u)
+        {
+            position.x = -position.x;
+            velocity.x = -velocity.x;
+        }
+    }
+    else if (_Feed == 4)
+    {
+        float span = 2.0 * frac((float(id) + .5) * .61803399) - 1.0;
+        position.x += span * (_ContinuousFeed != 0 ? .53 : .70);
+        position.y += .046 * disk.x;
+        position.z += .109 * disk.y + .039 * sin(4.3 * span + 3.2 * birth);
+        velocity.z += .18 * span + .11 * sin(5.4 * span + 2.2 * birth);
+    }
+    else if (_Feed == 5)
+    {
+        // A main inlet and a slender side inlet supply unequal arcs at the basin rim.
+        // Their finite cross sections travel into a drain instead of filling a ring on admission.
+        bool sideInlet = (id % 5u) == 2u;
+        float inletAngle = (sideInlet ? 1.76 : -.48) + .15 * sin(3.6 * birth + Uniform(0u, 17u) * 6.28);
+        inletAngle += .084 * vertical;
+        float2 radial = float2(cos(inletAngle), sin(inletAngle));
+        float2 tangent = float2(-radial.y, radial.x);
+        float radius = (sideInlet ? .95 : 1.18) + .125 * disk.x;
+        position.xz += radius * radial;
+        position.y += (sideInlet ? .39 : .47) + .094 * disk.y;
+        velocity.xz += ((sideInlet ? 2.39 : 2.85) * _Swirl * tangent - .66 * radial) * sqrt(_Strength);
+        velocity.y += .10 * disk.y;
+    }
+    else if (_Feed == 6)
+    {
+        // Water rises from the perimeter. Different upward velocities fill the sheet over time.
+        float a = CurtainAngle(id);
+        position.xz += CurtainWall(a, 0.0, 0.0) + .049 * disk;
+        position.y += Floor + .024 + .032 * disk.y;
+        velocity.xz += .27 * float2(cos(a), sin(a));
+        velocity.y += lerp(1.20, 6.25, Uniform(id, 21u)) * sqrt(_Strength);
+    }
+    else if (_Feed == 8)
+    {
+        position.x += _DropSpan * (Uniform(id, 30u) - .5);
+        position.z += .09 * disk.y;
+        velocity.xy += float2(.10 * disk.x, .17 * disk.y);
+    }
+    else if (_Feed == 9)
+    {
+        // Each admission crosses a round aperture in XY. Once discharged the solver
+        // advances its position under gravity, pressure, solid contact and the floor.
+        float2 radial = float2(cos(angle), sin(angle));
+        float speed = length(_Velocity.xy) * sqrt(_Strength);
+        position.xy += radial * (.18 + .042 * disk.x);
+        position.z += .065 * disk.y;
+        velocity = float3(radial * speed * (.88 + .19 * Uniform(id, 37u)), .13 * disk.y);
+    }
+    Particle p;
+    p.placement = float4(Contain(position), birth);
+    p.motion = float4(velocity, 0.0);
+    return p;
+}
+
+// Continuous feeds replace one aged-out parcel at a time. Neighbour, floor and wave state are retained.
+Particle Replenish(uint id, Particle p)
+{
+    uint offset = ((id * 73u) % PARTICLES) * FeedLifeTicks / PARTICLES;
+    uint ageTicks = (_FeedTick + FeedLifeTicks - offset) % FeedLifeTicks;
+    if (ageTicks == 0u)
+    {
+        if (_FeedOpen != 0)
+        {
+            uint birthKey = id + 419u * (_FeedTick / FeedLifeTicks);
+            p = Emit(birthKey, (_FeedTick % 630u) * StepSeconds);
+        }
+        else
+        {
+            p.placement.w = -2.0;
+            p.motion = 0.0;
+        }
+    }
+    if (p.placement.w >= 0.0)
+        p.placement.w = ageTicks * StepSeconds;
+    return p;
+}
+
+float ParticleAge(float stamp)
+{
+    return _ContinuousFeed != 0 ? stamp : _Seconds - stamp;
+}
+
+float3 Force(uint id, float3 position, float3 velocity)
+{
+    float3 acceleration = float3(0., -_Gravity, 0.);
+    if (_Feed == 5)
+    {
+        float2 offset = position.xz - _Origin.xz;
+        float distance = length(offset);
+        float2 radial = offset / max(.09, distance);
+        float2 tangent = float2(-radial.y, radial.x);
+        float imposedFlow = 1.0 - smoothstep(_FeedDuration + .48, max(_FeedDuration + .60, _Duration), _Seconds);
+        float radialSpeed = dot(velocity.xz, radial);
+        float azimuthalSpeed = dot(velocity.xz, tangent);
+        float strength = sqrt(_Strength);
+        float inflow = -lerp(.88, .67, smoothstep(.12, 1.1, distance)) * strength;
+        float spin = min(3.30, 2.65 * rsqrt(max(.16, distance))) * _Swirl * strength;
+        // The radial pressure gradient supplies centripetal acceleration and inward transport.
+        float radialForce = 5.2 * (inflow - radialSpeed) - azimuthalSpeed * azimuthalSpeed / max(.12, distance);
+        acceleration.xz += (radialForce * radial + 3.5 * (spin - azimuthalSpeed) * tangent) * imposedFlow;
+        float basinHeight = _Origin.y + Floor + .40 * smoothstep(.075, 1.15, distance);
+        acceleration.y += (_Gravity + 37.0 * (basinHeight - position.y) - 8.8 * velocity.y) * imposedFlow;
+    }
+    if (_Feed == 6)
+    {
+        // The opposing sheet supports lose pressure as they converge. Detached water keeps its momentum.
+        float a = CurtainAngle(id);
+        float y = max(0.0, position.y - _Origin.y);
+        float closeAge = _Seconds - _CurtainHold;
+        float closure = smoothstep(0.0, .29, closeAge);
+        float support = 1.0 - smoothstep(.29, .47, closeAge);
+        float2 wall = CurtainWall(a, y, closure);
+        wall *= 1.0 + .043 * sin(8.0 * y - 10.0 * _Seconds + 3.0 * a);
+        acceleration.xz += (53.0 * (_Origin.xz + wall - position.xz) - 8.1 * velocity.xz) * support;
+        float hold = 1.0 - smoothstep(.03, .28, closeAge);
+        float cap = 1.43 + .12 * sin(3.0 * a + 1.65 * _Seconds);
+        float drag = 2.45 + 11.0 * smoothstep(1.20, 1.58, y);
+        acceleration.y += (_Gravity - 29.0 * max(0.0, y - cap) - drag * velocity.y) * hold;
+        // A small fraction of the high shoulder is ejected by the pressure released on convergence.
+        float edge = smoothstep(.39, 1.17, y) * (1.0 - step(.31, Uniform(id, 23u)));
+        float pulse = smoothstep(.24, .33, closeAge) * (1.0 - smoothstep(.37, .51, closeAge)) * edge;
+        acceleration.xz += 16.5 * float2(cos(a), sin(a)) * pulse;
+        acceleration.y += lerp(4.5, 12.8, Uniform(id, 24u)) * pulse;
+    }
+    return acceleration;
+}
+
+void DepositImpact(float2 position, float momentum)
+{
+    // Positive integer accumulation is deterministic across GPU execution orders.
+    float2 gridPosition = WaveUv(position) * float2(WAVE_WIDTH, WAVE_HEIGHT) - .5;
+    int2 center = int2(floor(gridPosition));
+    [unroll] for (int y = -1; y <= 2; y++)
+    {
+        [unroll] for (int x = -1; x <= 2; x++)
+        {
+            int2 pixel = center + int2(x, y);
+            if (any(pixel < 0) || any(pixel >= int2(WAVE_WIDTH, WAVE_HEIGHT)))
+                continue;
+            float2 offset = float2(pixel) - gridPosition;
+            float2 weight = saturate(1.0 - abs(offset) * .5);
+            uint impulse = (uint)round(min(12.0, momentum) * 1024.0 * .25 * weight.x * weight.y);
+            InterlockedAdd(_Impulses[pixel.y * WAVE_WIDTH + pixel.x], impulse);
+        }
+    }
+}
+
+// Contact, wave forcing and the optical splash share one first-hit record per drop.
+void StrikeRain(uint id, float3 previous, float3 next, float surface, float downwardSpeed)
+{
+    if (_Spray[uint2(id, 1)].w > 0.0) return;
+    float hit = saturate((previous.y - surface) / max(.0001, previous.y - next.y));
+    DepositImpact(next.xz, downwardSpeed * lerp(2.4, 1.4, saturate(_DropSpan)));
+    _Spray[uint2(id, 1)] = float4(next.x, surface, _Seconds - (1.0 - hit) * StepSeconds, downwardSpeed);
+}
+
+[numthreads(64, 1, 1)]
+void ResetLiquid(uint id : SV_DispatchThreadID)
+{
+    Particle inactive = (Particle)0;
+    inactive.placement.w = -1.0;
+    _Particles[id] = inactive;
+    _Density[id] = 0.;
+    _Spray[uint2(id, 0)] = 0.0;
+    _Spray[uint2(id, 1)] = 0.0;
+}
+
+[numthreads(8, 8, 1)]
+void ResetWave(uint2 pixel : SV_DispatchThreadID)
+{
+    _WaveWrite[pixel] = 0.0;
+    _Impulses[pixel.y * WAVE_WIDTH + pixel.x] = 0u;
+}
+
+[numthreads(64, 1, 1)]
+void PredictPositions(uint id : SV_DispatchThreadID)
+{
+    Particle p = _Particles[id];
+    if (_ContinuousFeed != 0)
+    {
+        p = Replenish(id, p);
+        _Particles[id] = p;
+        if (p.placement.w < 0.0)
+        {
+            _Predictions[id] = p.placement;
+            return;
+        }
+    }
+    else if (p.placement.w < 0.0)
+    {
+        float birth = Birth(id);
+        if (_Strength <= .0001 || p.placement.w < -1.5 || birth > min(_Seconds, _AdmissionUntil)
+            || (_Feed == 7 && id % 6u != 0u) || (_Feed == 8 && id >= (uint)_DropCount))
+        {
+            _Predictions[id] = p.placement;
+            return;
+        }
+        p = Emit(id, birth);
+        _Particles[id] = p;
+    }
+
+    float3 velocity = (p.motion.xyz + Force(id, p.placement.xyz, p.motion.xyz) * StepSeconds) * (1.0 - .13 * StepSeconds);
+    float3 expected = p.placement.xyz + StepSeconds * velocity;
+    if (_Feed == 5 && length(expected.xz - _Origin.xz) < .092)
+    {
+        if (_WavesEnabled != 0)
+            DepositImpact(expected.xz, .12 * length(velocity));
+        p.placement = float4(expected, -2.0);
+        p.motion = 0.0;
+        _Particles[id] = p;
+        _Predictions[id] = p.placement;
+        return;
+    }
+    if (_WavesEnabled != 0)
+    {
+        float2 water = _WaveRead.Load(int3(WavePixel(expected.xz), 0));
+        float surface = Floor + clamp(water.x, 0.0, .10);
+        if (velocity.y < -.59)
+        {
+            if (_RainExposure > 0.0)
+            {
+                // The floor constraint stops a parcel within 2 mm. Use that same contact
+                // interval before its downward velocity disappears on the next step.
+                if (expected.y <= surface + .002)
+                    StrikeRain(id, p.placement.xyz, expected, surface, -velocity.y);
+            }
+            else if (p.placement.y >= surface && expected.y < surface)
+                DepositImpact(expected.xz, -velocity.y * (_Feed == 8 ? lerp(2.4, 1.4, saturate(_DropSpan)) : 1.));
+        }
+        // The height/vertical velocity of the receiving film lifts already settled water.
+        if (expected.y < surface && velocity.y > -.59)
+            expected.y += min(.018, (surface - expected.y) * .24 + max(0.0, water.y) * .001);
+    }
+    _Predictions[id] = float4(Contain(expected), p.placement.w);
+}
+
+[numthreads(64, 1, 1)]
+void ClearCells(uint id : SV_DispatchThreadID)
+{
+    if (id < GRID_WORDS)
+        _Cells[id] = 0u;
+}
+
+[numthreads(64, 1, 1)]
+void IndexParticles(uint id : SV_DispatchThreadID)
+{
+    float4 predicted = _Predictions[id];
+    if (predicted.w < 0.0)
+        return;
+    float2 coordinate = _IndexPressure != 0 ? PressureCoordinate(predicted.xyz) : predicted.xy;
+    int2 cell = GridCell(coordinate);
+    if (any(cell < 0) || any(cell >= int2(CELL_COUNT_X, CELL_COUNT_Y)))
+        return;
+    uint header = uint(cell.y * CELL_COUNT_X + cell.x) * WORDS_PER_CELL;
+    uint word = id >> 5u;
+    uint memberBit = 1u << (id & 31u);
+    InterlockedOr(_Cells[header + word + 1u], memberBit);
+    InterlockedOr(_Cells[header], 1u << word);
+    if (_BuildSupportMasks != 0)
+    {
+        // Insert the parcel into every query bin within support on each axis.
+        // Intersecting the three words can reject only zero-weight neighbors. Clamped edge bins overinclude.
+        [unroll] for (uint axis = 0u; axis < 3u; axis++)
+        {
+            float coordinate = predicted[axis];
+            uint low = AxisBin(coordinate - Radius - .0001);
+            uint high = AxisBin(coordinate + Radius + .0001);
+            for (uint bin = low; bin <= high; bin++)
+                InterlockedOr(_Cells[MaskAddress(axis, bin) + word], memberBit);
+        }
+    }
+}
+
+float Kernel(float3 difference)
+{
+    return saturate(1.0 - dot(difference, difference) / (Radius * Radius));
+}
+
+float ReferenceDensity()
+{
+    // The dense released volume has 384 stratified 3D sites. A nozzle emits a much thinner cross section.
+    return _Feed == 1 ? 10.4 : RestDensity;
+}
+
+float3 DensityGradient(float3 difference, float kernel)
+{
+    return (-6.0 / (ReferenceDensity() * Radius * Radius)) * kernel * kernel * difference;
+}
+
+[numthreads(64, 1, 1)]
+void MeasureDensity(uint id : SV_DispatchThreadID)
+{
+    float4 predicted = _Predictions[id];
+    if (predicted.w < 0.0)
+    {
+        _Density[id] = 0.0;
+        return;
+    }
+
+    float density = 1.0;
+    float3 gradient = 0.0;
+    float gradientEnergy = 0.0;
+    NeighborCursor neighbors = BeginPressureSearch(predicted.xyz);
+    uint other;
+    while (NextNeighbor(neighbors, other))
+    {
+        if (other == id)
+            continue;
+        float3 difference = predicted.xyz - _Predictions[other].xyz;
+        float k = Kernel(difference);
+        if (k <= 0.0)
+            continue;
+        float3 g = DensityGradient(difference, k);
+        density += k * k * k;
+        gradient += g;
+        gradientEnergy += dot(g, g);
+    }
+
+    // Only compressed neighborhoods need pressure. Free surfaces remain free.
+    float compression = max(0.0, density / ReferenceDensity() - 1.0);
+    _Density[id] = float2(-compression / (gradientEnergy + dot(gradient, gradient) + 15.0), density);
+}
+
+[numthreads(64, 1, 1)]
+void ProjectPressure(uint id : SV_DispatchThreadID)
+{
+    float4 predicted = _Predictions[id];
+    if (predicted.w < 0.0)
+    {
+        _Corrections[id] = predicted;
+        return;
+    }
+
+    float3 displacement = 0.0;
+    float pressure = _Density[id].x;
+    NeighborCursor neighbors = BeginPressureSearch(predicted.xyz);
+    uint other;
+    while (NextNeighbor(neighbors, other))
+    {
+        if (other == id)
+            continue;
+        float3 difference = predicted.xyz - _Predictions[other].xyz;
+        float k = Kernel(difference);
+        if (k <= 0.0)
+            continue;
+        float tensile = (k * k * k) / .68;
+        float repel = (_Feed == 1 ? .00011 : .00086) * tensile * tensile * tensile * tensile;
+        float cohesion = .012 * k * (1.0 - k);
+        displacement += (pressure + _Density[other].x - repel) * DensityGradient(difference, k) - cohesion * difference;
+    }
+
+    displacement *= _PressureScale * min(1.0, .025 * rsqrt(max(.0000001, dot(displacement, displacement))));
+    _Corrections[id] = float4(Contain(predicted.xyz + displacement), predicted.w);
+}
+
+float Envelope(Particle p)
+{
+    float elapsed = ParticleAge(p.placement.w);
+    float age = smoothstep(0.0, .073, elapsed);
+    float release = _ContinuousFeed != 0 ? 1.0 - smoothstep(1.49, FeedLifeTicks * StepSeconds, elapsed)
+        : 1.0 - smoothstep(_Duration - .39, _Duration, _Seconds);
+    // Material can leave through either open side without a square wall or a cropped bright streak.
+    float perimeter = (1.0 - smoothstep(2.51, 2.83, abs(p.placement.x)))
+                    * (1.0 - smoothstep(1.34, 1.66, abs(p.placement.z)));
+    if (_Feed == 5)
+        perimeter *= smoothstep(.105, .244, length(p.placement.xz - _Origin.xz));
+    return age * release * perimeter;
+}
+
+float SolidAir2D(float2 position)
+{
+    // Contacts read as a side silhouette. The spell film can intentionally pass in front of its target.
+    float air = 1.0;
+    if (_Obstacle.w > 0.0 && _Feed != 6)
+        air = smoothstep(-.013, .024, length(position - _Obstacle.xy) - _Obstacle.w);
+    return air;
+}
+
+[numthreads(64, 1, 1)]
+void UpdateVelocities(uint id : SV_DispatchThreadID)
+{
+    float4 predicted = _Predictions[id];
+    if (predicted.w < 0.0)
+    {
+        if (predicted.w < -1.5)
+            _Spray[uint2(id, 0)] = 0.0;
+        return;
+    }
+    Particle p = _Particles[id];
+    float3 velocity = (predicted.xyz - p.placement.xyz) / StepSeconds;
+    if (_Feed == 1 && predicted.y > Floor + .15)
+    {
+        // Accumulate only part of the positional pressure correction as kinetic energy in free flight.
+        float3 ballistic = (p.motion.xyz + float3(0., -_Gravity * StepSeconds, 0.)) * (1.0 - .13 * StepSeconds);
+        velocity = lerp(ballistic, velocity, .19);
+    }
+    velocity *= min(1.0, 9.0 * rsqrt(max(.0001, dot(velocity, velocity))));
+    if (predicted.y <= Floor + .002)
+    {
+        // Pressure constraints can complete a landing after ballistic prediction.
+        if (_RainExposure > 0.0 && _WavesEnabled != 0 && p.motion.y < -.59)
+            StrikeRain(id, p.placement.xyz, predicted.xyz, Floor, -p.motion.y);
+        if (_Feed == 1 && p.motion.y < -.85)
+        {
+            float sinceOpening = max(0., _Seconds - min(Start, .47 * _FeedDuration));
+            float2 contactAxis = _Origin.xz + _Velocity.xz * sqrt(_Strength) * sinceOpening;
+            float2 offset = predicted.xz - contactAxis;
+            float radius = length(offset);
+            velocity.xz += offset / max(.04, radius) * smoothstep(.025, .23, radius) * (-.31 * p.motion.y);
+        }
+        velocity.y = max(0.0, velocity.y);
+        float floorRetention = _Feed == 5 ? .994 : _Feed == 1 ? .940 : .973;
+        velocity.xz *= floorRetention;
+    }
+    float freeSurface = _Feed == 8 ? 1.0 : (_FreeFlight != 0 ? 0.0 : 1.0 - smoothstep(1.20, 2.42, _Density[id].y));
+    float kinetic = smoothstep(1.8, 3.9, length(velocity)) * smoothstep(.085, .31, predicted.y);
+    float head = smoothstep(.15, .31, ParticleAge(predicted.w));
+    float separation = _SprayEnabled != 0 ? freeSurface * kinetic * head : 0.;
+    float spray = lerp(p.motion.w, separation, separation > p.motion.w ? .115 : .056);
+    p.placement = predicted;
+    p.motion = float4(velocity, spray);
+    _Particles[id] = p;
+
+    if (_RainExposure > 0.0) return;
+    float weight = (1.0 - step(.64, Uniform(id, 8u))) * spray * Envelope(p);
+    _Spray[uint2(id, 0)] = float4(predicted.xyz, weight * SolidAir2D(predicted.xy));
+    _Spray[uint2(id, 1)] = float4(velocity.xy, Uniform(id, 9u), Uniform(id, 10u));
+}
+
+float SourcePulse(float2 position, float2 center, float seconds, float start, float span)
+{
+    float phase = saturate((seconds - start) / span);
+    float2 offset = position - center;
+    float bell = sin(3.14159265 * phase);
+    return bell * bell * exp(-dot(offset, offset) / .032);
+}
+
+[numthreads(8, 8, 1)]
+void StepWave(uint2 pixel : SV_DispatchThreadID)
+{
+    int2 cell = int2(pixel);
+    int2 last = int2(WAVE_WIDTH - 1, WAVE_HEIGHT - 1);
+    float2 water = _WaveRead.Load(int3(cell, 0));
+    float left = _WaveRead.Load(int3(max(cell - int2(1, 0), 0), 0)).x;
+    float right = _WaveRead.Load(int3(min(cell + int2(1, 0), last), 0)).x;
+    float back = _WaveRead.Load(int3(max(cell - int2(0, 1), 0), 0)).x;
+    float front = _WaveRead.Load(int3(min(cell + int2(0, 1), last), 0)).x;
+    const float2 inverseSpacing = float2(WAVE_WIDTH / 6.0, WAVE_HEIGHT / 3.2);
+    float laplacian = (left + right - 2.0 * water.x) * inverseSpacing.x * inverseSpacing.x
+                    + (back + front - 2.0 * water.x) * inverseSpacing.y * inverseSpacing.y;
+    float2 world = ((float2(pixel) + .5) / float2(WAVE_WIDTH, WAVE_HEIGHT) - .5) * float2(6.0, 3.2);
+    float drive = 0.0;
+    if (_Feed == 0 && _Seconds <= _AdmissionUntil)
+    {
+        drive = SourcePulse(world, _Origin.xz, _Seconds, .115, .145);
+        float secondaryStrength = lerp(.60, .84, Uniform(0u, 15u));
+        float secondaryDuration = lerp(.118, .151, Uniform(0u, 16u));
+        drive += secondaryStrength * SourcePulse(world, _Origin.xz + float2(1.18, .43), _Seconds, .52, secondaryDuration);
+        drive *= 34.5 * _Strength;
+    }
+    if (_Feed == 6)
+        drive = 12.0 * _Strength * SourcePulse(world, _Origin.xz, _Seconds, .026, .123);
+    uint index = pixel.y * WAVE_WIDTH + pixel.x;
+    float impact = min(3.1, (float)_Impulses[index] * (.17 / 1024.0));
+    _Impulses[index] = 0u;
+    // Make the outer band absorb energy before it reaches the texture boundary.
+    float2 margin = min(float2(pixel), float2(last - cell));
+    float edge = 1.0 - smoothstep(0., 9., min(margin.x, margin.y));
+    float damping = exp(-(1.03 + 9.0 * edge * edge) * StepSeconds);
+    // An open basin relaxes back to its resting level under a persistent feed.
+    float acceleration = 3.7 * laplacian - drive;
+    if (_ContinuousFeed != 0)
+        acceleration -= 3.6 * water.x;
+    float velocity = (water.y + StepSeconds * acceleration - impact) * damping;
+    _WaveWrite[pixel] = float2(water.x + StepSeconds * velocity, velocity);
+}
+
+[numthreads(32, 1, 1)]
+void ProjectWaterline(uint pixel : SV_DispatchThreadID)
+{
+    // Condense transverse waves to a visible horizontal profile. The source field still drives contact.
+    float2 sum = 0.0;
+    float2 front = 0.0;
+    float weightSum = 0.0;
+    for (int z = 2; z < WAVE_HEIGHT; z += 4)
+    {
+        float2 sample = _WaveRead.Load(int3(pixel, z, 0));
+        float weight = 0.30 + 0.70 * (1.0 - abs((z + .5 - .5 * WAVE_HEIGHT) / (.5 * WAVE_HEIGHT)));
+        sum += weight * sample;
+        weightSum += weight;
+        if (abs(sample.x) > abs(front.x)) front = sample;
+    }
+    _Waterline[uint2(pixel, 0)] = lerp(sum / weightSum, front, .34);
+}
+
+// A thin supported film bridges the gaps between nearby parcels during formation.
+// It enters from the floor and loses support from the top as detached parcels take over.
+float4 CurtainFilm(float2 position)
+{
+    float2 p = position - _Origin.xy;
+    float t = _Seconds;
+    float formation = smoothstep(.035, .42, t);
+    float closeAge = t - _CurtainHold;
+    float closure = smoothstep(0.0, .32, closeAge);
+    float spread = lerp(.88, 1.01, formation) * lerp(1.0, .35, closure);
+    float flow = .92 * min(t, .28) - .78 * max(t - .28, 0.0);
+    float vertical = p.y - flow;
+    float folds = sin(13.0 * p.x + .48 * sin(16.2 * vertical)) + .43 * sin(29.1 * p.x + 10.4 * vertical);
+    float r = abs(p.x + .028 * folds) / max(.12, spread);
+    float u = saturate(r);
+    float loss = max(closeAge - (.21 + .038 * sin(13.5 * p.x)), 0.0);
+    float height = 1.88 * formation * (1.0 - .18 * closure)
+        * (1.0 - .22 * u * u * u * u) - 5.1 * loss * loss;
+    height += .036 * formation * sin(17.0 * p.x + 19.0 * t);
+    float top = height - p.y;
+    float retire = 1.0 - smoothstep(.28, .64, closeAge + .085 * max(0.0, p.y));
+    float filaments = .5 + .5 * sin(20.1 * p.x + .64 * sin(20.6 * vertical) + .32 * sin(9.3 * vertical));
+    float film = .37 + .24 * filaments * filaments;
+    float lip = .36 * (1.0 - smoothstep(.021, .138, top)) + .34 * smoothstep(.70, .98, u);
+    float mass = (film + lip) * retire * formation * smoothstep(-.034, .049, p.y) *
+        smoothstep(-.014, .076, top) * (1.0 - smoothstep(.94, 1.025, r));
+    float capillary = sin(30.0 * p.x + .75 * sin(19.0 * vertical) + .45 * sin(25.3 * vertical));
+    return float4(mass, 0.0, .35 + .33 * filaments, capillary);
+}
+
+// A coherent ribbon is the advective limit of the dense inlet. The parcel film
+// still carries separate drops, actual contact, downstream thickness and spray.
+float4 FallingRibbon(float2 p)
+{
+    float drop = _Origin.y - p.y;
+    float g = max(0.025, _Gravity);
+    float speed = max(.05, -_Velocity.y * sqrt(_Strength));
+    float age = 2.0 * max(0.0, drop) / (speed + sqrt(speed * speed + 2.0 * g * max(0.0, drop)));
+    float span = .54 * rsqrt(1.0 + .60 * age);
+    float originX = _Origin.x + _Velocity.x * sqrt(_Strength) * age;
+    float spread = saturate(_Strength * 1.25);
+    // Integer harmonics keep the folds continuous across the bounded motion phase.
+    float t = float(_FeedTick % FoldPeriodTicks) - age / StepSeconds;
+    float moving = (6.2831853 / FoldPeriodTicks) * t;
+    float fold = sin(13.0 * p.y + 11.0 * moving + 6.3 * p.x)
+        + .39 * sin(27.3 * p.y + 14.0 * moving + 22.0 * p.x);
+    float wind = (.036 * sin(12.0 * moving + 6.1 * p.y) + .017 * fold) * smoothstep(.04, .44, age);
+    float x = p.x - originX - wind;
+    float width = span * (.87 + .105 * fold);
+    float distance = abs(x) / max(.06, width);
+    float shoulder = 1.0 - smoothstep(.76, 1.08, distance);
+    if (_Obstacle.w > 0.0)
+    {
+        // Trace two turn paths around the projected solid. Unbound strands remain in the solver.
+        float h = p.y - _Obstacle.y;
+        float r = _Obstacle.w;
+        float around = sqrt(saturate(1.0 - (h / (r + .045)) * (h / (r + .045))));
+        float turn = 1.0 - smoothstep(.08, r + .11, h);
+        float reach = r * (.28 + .68 * around);
+        float center = _Obstacle.x + min(.29, max(0.0, .20 * (r - h)));
+        float xoff = p.x - center - wind;
+        float outer = abs(abs(xoff) - reach - .075 * sin(15.0 * moving + 14.0 * p.y));
+        float branches = 1.0 - smoothstep(.094, .267, outer);
+        float solid = length(float2(p.x - _Obstacle.x, h)) - r;
+        branches *= lerp(.16, 1.0, smoothstep(-.055, .110, solid));
+        shoulder = lerp(shoulder, branches, turn);
+    }
+    float hasArrived = smoothstep(-.014, .092, _FlowTimes.x - age);
+    float hasDrained = smoothstep(-.043, .085, _FlowTimes.y - age);
+    float ends = smoothstep(-.066, .071, drop + .022 * fold) * smoothstep(-.015, .13, p.y);
+    float filament = .5 + .5 * sin(49.0 * p.x + .65 * fold + 3.0 * moving);
+    float flow = shoulder * spread * ends * hasArrived * (1.0 - hasDrained);
+    float mass = flow * (.30 + .42 * filament * filament);
+    return float4(mass, 0.0, .65, .60 * fold + .24 * filament);
+}
+
+[numthreads(8, 8, 1)]
+void ReconstructFilm(uint2 pixel : SV_DispatchThreadID)
+{
+    float2 position = FieldOrigin + (float2(pixel) + .5) / float2(FIELD_WIDTH, FIELD_HEIGHT) * FieldSize;
+    float thickness = 0.0;
+    float activity = 0.0;
+    float capillary = 0.0;
+    float angularMomentum = 0.0;
+    NeighborCursor neighbors = BeginSearch(position);
+    uint other;
+    while (NextNeighbor(neighbors, other))
+    {
+        Particle p = _Particles[other];
+        float2 delta = position - p.placement.xy;
+        float2 projectedVelocity = p.motion.xy;
+        float speed = length(projectedVelocity);
+        float2 axis = speed > .04 ? projectedVelocity / speed : float2(1.0, 0.0);
+        float2 across = float2(-axis.y, axis.x);
+        float stretch = smoothstep(.28, 4.1, speed);
+        float onGround = 1.0 - smoothstep(Floor + .018, Floor + .18, p.placement.y);
+        // The footprint is a reconstruction radius, not a rendered particle radius.
+        float lengthwise = _Feed == 7 ? .277 : lerp(.172, .236, stretch);
+        float widthwise = _Feed == 7 ? .039 : lerp(.148, .125, stretch);
+        if (_Feed == 8)
+        {
+            lengthwise = lerp(.056, .137, stretch);
+            widthwise = lerp(.052, .026, stretch) * lerp(.75, 1.25, Uniform(other, 31u));
+        }
+        float u = dot(delta, axis) / lengthwise;
+        float v = dot(delta, across) / widthwise;
+        // A resting parcel lies in XZ. Its reconstructed patch projects as a shallow ellipse,
+        // while its center still retains the depth and width of the physical footprint.
+        float groundLength = .231;
+        float groundHeight = .044;
+        float2 ground = delta / float2(groundLength, groundHeight);
+        float support = lerp(u * u + v * v, dot(ground, ground), onGround);
+        float kernel = saturate(1.0 - support);
+        if (kernel <= 0.0)
+            continue;
+        float mass = kernel * kernel * kernel * Envelope(p) * (1.0 - .70 * p.motion.w);
+        if (_Feed == 6)
+        {
+            float attached = 1.0 - smoothstep(.25, .55, _Seconds - _CurtainHold);
+            mass *= lerp(.80, .18, attached * (1.0 - onGround));
+        }
+        if (_Feed == 7)
+            mass *= .25;
+        if (_Feed == 8)
+        {
+            float vy = _Velocity.y * sqrt(_Strength);
+            float flight = (vy + sqrt(vy * vy + 2. * _Gravity * max(0., _Origin.y - Floor))) / max(.001, _Gravity);
+            float landingAge = ParticleAge(p.placement.w) - flight;
+            mass *= .38 * (1. - onGround * smoothstep(-.045, .115, landingAge));
+        }
+        if (_ContinuousFeed != 0)
+            mass *= lerp(.41, .30, onGround);
+        mass *= .026 / lerp(lengthwise * widthwise, groundLength * groundHeight, onGround);
+        thickness += mass;
+        activity += mass * saturate(length(p.motion.xyz) / 5.0);
+        // Material phases follow the parcels. Local coordinates align the fine folds with their current flow.
+        float age = ParticleAge(p.placement.w);
+        float phase = 5.2 * p.placement.w + 2.6 * (Uniform(other, 12u) - .5);
+        if (_ContinuousFeed != 0)
+        {
+            uint birth = (_FeedTick + FeedClockTicks - (uint)round(age / StepSeconds)) % FeedClockTicks;
+            phase = 6.2831853 * Uniform(other + 419u * (birth / FeedLifeTicks), 12u);
+        }
+        float shear = .63 * sin(2.1 * age + p.motion.y * .23 + u);
+        float acrossSurface = lerp(7.6 * v + 1.35 * u, 5.6 * ground.y + 1.35 * ground.x, onGround);
+        capillary += mass * sin(acrossSurface + phase + shear);
+        if (_Feed == 5)
+        {
+            float2 radial = p.placement.xz - _Origin.xz;
+            angularMomentum += mass * (radial.x * p.motion.z - radial.y * p.motion.x);
+        }
+    }
+    // A sparse point inlet gathers a hanging bead before its corresponding parcel detaches.
+    if (_Feed == 8 && _DropSpan < .12 && abs(position.x - _Origin.x) < .12 && abs(position.y - _Origin.y) < .16)
+    {
+        for (int drop = 0; drop < _DropCount; drop++)
+        {
+            float birth = Birth(drop);
+            float phase = _Seconds - birth;
+            if (phase < -.27 || phase > .08 || birth > _AdmissionUntil) continue;
+            float grow = smoothstep(-.27, -.006, phase);
+            float2 local = (position - _Origin.xy - float2(0, -.016 * grow)) / float2(.052, .071);
+            float bead = grow * (1. - smoothstep(.40, 1.03, length(local))) * (1. - smoothstep(-.008, .075, phase));
+            thickness += .91 * bead;
+            capillary += .48 * bead * local.y;
+        }
+    }
+    if (_Feed == 6 || _ContinuousFeed != 0)
+    {
+        float4 sheet = _ContinuousFeed != 0 ? FallingRibbon(position) : CurtainFilm(position);
+        thickness += sheet.x;
+        activity += sheet.x * sheet.z;
+        capillary += sheet.x * sheet.w;
+    }
+    if (thickness < .0001)
+    {
+        _Film[pixel] = 0.;
+        return;
+    }
+    if (_Feed == 5)
+    {
+        // A side section shows the circulating water through moving streamlines inside the actual wet body.
+        float spin = smoothstep(.17, 1.28, abs(angularMomentum) / thickness);
+        float2 section = position - _Origin.xy - float2(0.0, .32);
+        float phase = 2.0 * atan2(section.y, section.x + .0001) - 16.5 * length(section);
+        phase += _Seconds * min(_Swirl, 1.40) * 13.2;
+        capillary = lerp(capillary, sin(phase) * thickness, .76 * spin);
+    }
+    float coverage = SolidAir2D(position);
+    _Film[pixel] = float4(thickness * coverage, 0.0, activity / thickness, capillary / thickness);
+}

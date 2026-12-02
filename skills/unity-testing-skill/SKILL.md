@@ -7,7 +7,9 @@ description: Route Unity verification by Editor, Play Mode, Player, device, cras
 
 **Project rules come first.** Follow the project's rules and registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
 
-Treat the Skill's methods as adaptable defaults. Use the approach that best fits the task and [share reusable improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change).
+Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) when explaining how a Unity Skill, feature or code path works.
+
+Treat the Skill's methods as adaptable defaults. Use the approach that best fits the task and [share reusable improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change). Before finishing Unity work, [review the affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task).
 
 Read the selected headings by link or [section reader](../unity-code-skill/scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
 
@@ -19,7 +21,10 @@ For linked work use `explain unity-game-testing` and the project's test map, run
 | --- | --- |
 | Editor compile, Edit Mode logic, Play Mode interaction or teardown | [Inputs and runner](references/runtime-and-artifact-evidence.md#verify-the-actual-inputs-and-runner). Select the smallest native case that reaches the actual consumer. |
 | Scene loading or transition readiness | [Inputs, readiness and reentry](references/runtime-and-artifact-evidence.md#verify-the-actual-inputs-and-runner). |
+| Whole-game UI coverage or a repeat audit | [Register the production inventory, run the native cases and verify coverage](../unity-ui-skill/references/layout-and-input.md#run-whole-game-ui-verification). Choose complete, focused or changed scope before replay. |
 | Display, input or motion | [Playable scene review](references/runtime-and-artifact-evidence.md#playable-scene-review). Exercise the affected state and reentry at the actual viewport. |
+| iPhone Duo inner batch, one live fold, then outer batch, including cold launch and native touch | [Unity iPhone Duo](../unity-iphone-duo-skill/SKILL.md). |
+| A moving effect may conceal a frozen component | Use the [section reader](../unity-code-skill/scripts/read_topic.py) with `effects references/rendering-and-verification.md#verify-local-motion-per-object` for isolated native renders and selective freeze controls. |
 | Frame spikes, cold/warm timing, GC or retained memory | [Frame pacing and memory](references/runtime-and-artifact-evidence.md#frame-pacing-and-memory). Compare matched workloads before selecting the implementation owner. |
 | Device crash, simulator or provider callback | [Observe the native runtime](references/runtime-and-artifact-evidence.md#observe-the-native-runtime). For installation or a provider claim bind the [exact package and environment](references/runtime-and-artifact-evidence.md#preserve-and-verify-package-identity). |
 | New test build or an existing package | [Test packaging](#test-packaging) for a new artifact. Start at [package identity](references/runtime-and-artifact-evidence.md#preserve-and-verify-package-identity) for one already produced. |
@@ -27,7 +32,7 @@ For linked work use `explain unity-game-testing` and the project's test map, run
 
 ## Prepare and run
 
-Keep automation with its Editor-only or external owner and scratch in the receiving project's task Cache. For device work prefer an available authorized physical device, then a compatible emulator or simulator. Use the configured compatible host if the local ABI cannot run the case. Preserve package identity and effective defaults.
+Keep automation with its Editor-only or external owner and scratch in the receiving project's task Cache. Follow the tester’s or receiving game’s selected runtime and host for each platform. When the runtime is unspecified, prefer an available authorized physical device, then a compatible emulator or simulator. When the host is unspecified and its local ABI cannot run the case, use the configured compatible host. Preserve package identity and effective defaults.
 
 ## Test packaging
 

@@ -1,17 +1,116 @@
 # Responsive layout and input
 
+## Inventory and test a whole UI
+
+For a whole-game request, follow the [registration and runnable verification procedure](#run-whole-game-ui-verification). Start with the receiving game's actual routes and mounted documents. List each player-facing screen, overlay, embedded control group and return path. A visual pattern can have multiple entry paths. Record which caller owns input, focus and data in each path. Include these families where the game uses them.
+
+| UI family | Native fit and behavior check |
+| --- | --- |
+| Full-screen menu, pause and navigation | Fill the window with the background, constrain the actionable page to its pane, and open a destination. Cancel or return to the originating control. |
+| HUD and gameplay controls | Measure header, counters, banners, slots, action buttons and overlays together. Press, drag, release and cancel the virtual stick while pressing a second control. Open pause and verify input returns once. |
+| Inventory, collection and detail | Reflow real items across columns or panes. Scroll to the last item, filter the collection and reopen a recycled row. Verify the current item, rendered text, focused item and return path. For reordering, drop on a valid target, release outside, cancel, and repeat using click or submit. A move retains item identity and focus. A cancelled move preserves the order. |
+| Settings and forms | Operate tabs, toggles, sliders and text fields. Scroll focused content into view. Verify long labels, saved and cancelled values, keyboard navigation and the platform keyboard when supported. |
+| Dialog, sheet, popover and status | Verify placement against its trigger or pane, modal input shielding, and a reachable close action. Exercise loading, empty, error, retry and confirmation states through their owner. |
+| Maps and world-tracked HUD | Project an actual world point, zoom or change the camera and measure its rendered position. Exercise edge clamping, a target behind the camera and pointer capture during drag. |
+| Other game-owned surfaces | Include any extra store, chat, cinematic, split-screen player or accessibility flows found in the route inventory. A platform purchase, real controller or operating-system keyboard needs its own applicable runtime evidence. |
+
+Cross each affected family with its reachable states, supported locales, input modes and device geometries. Include small phones, tablets, short handhelds, desktop and ultrawide windows, opposite side insets, both hinge panes and supported fold poses. Test a whole mounted session through size or locale changes. Keep input generation explicit in the results. Match a passing native test with the expected screen, profile, locale and nonblank capture. Record unresolved failures and unexercised integration paths. [Runnable screen inventory and device matrix](https://github.com/qinbatista/qin-unity-skills/blob/master/examples/charge-pulse/UI-CASES.md)
+
+## Run whole-game UI verification
+
+Use the receiving game's production scenes, navigation and native runner. The [surface verifier](../scripts/verify_surface_matrix.py) checks the files that the receiver produces. Keep the registry and native driver in the game's non-runtime testing area. Keep run-specific inventories, screenshots and receipts in its task Cache.
+
+### Register the game
+
+1. **Discover what ships.** Start at the release entry scene and its actual destinations. Follow scene and Addressables routes, mounted UXML and Canvas Prefabs, runtime factories, HUD layers, and controls that open another surface. Exercise ordinary navigation to reveal conditional screens such as empty inventory, pause, settings or a retry dialog. Include different host instances when their input, usable space or return path differs. Record the owning source for each surface and state. Reconcile runtime discoveries with the source scan and record any unresolved mount. Keep the reason for excluding a development-only surface with its source owner.
+2. **Build the test registry independently.** For each discovered surface and meaningful state, register a stable ID, production entry, prerequisites, localized text, actions, painted neighbors, usable content edges, and expected interaction results. Exercise entry, the important action and return or dismissal through real input. Check the [UI family cases](#inventory-and-test-a-whole-ui) and [per-interface requirements](screen-adaptation.md#admit-each-new-interface) for specialized controls. Identify existing native suites that own complementary checks such as scrolling, live fold transitions or a real provider callback.
+3. **Resolve the axes and freeze the inputs.** Read installed locale IDs from the product's localization owner. Read supported viewport fixtures from its presentation owner with actual width, height, safe area, cutouts, hinge, orientation and pane identity. Give profiles with the same dimensions and different obstructions distinct IDs. Hash the shipping entry sources, UI assets, runtime bindings, localization tables and fonts, fixtures, registry, driver and inventory producer. Use that SHA-256 as the shared `inputDigest`. Preserve the package or native input snapshot and verify it again after capture. When platforms ship different routes or locales, reconcile a separate matrix for each build and account for all supported builds in the final result.
+4. **Export two files.** The production discovery pass writes `whole-inventory.json`. Supply `surfaces` as a list of `{"id":"journal","state":"open"}` records, `profiles` as an object such as `{"compact":[360,780],"wide":[1440,900]}`, `locales` as the installed ID list, `inputDigest`, and `unresolved` as a list of unmapped entries. The test registry separately writes `expected.json` in the [native evidence format](screen-adaptation.md#native-admission-evidence-format). Deriving both route lists from registrations or from successful captures conceals omissions.
+
+### Run and rerun
+
+For a whole-game run, preflight before opening Unity. From a POSIX shell, set `RUN` to the receiving game's allocated run directory. In PowerShell, use `py -3 -B` and set the corresponding paths.
+
+```sh
+VERIFY="$HOME/.agents/skills/qin-unity-skills/unity-ui-skill/scripts/verify_surface_matrix.py"
+python3 -B "$VERIFY" "$RUN/expected.json" --whole-inventory "$RUN/whole-inventory.json" --plan-only
+```
+
+A game with a journal and a confirmation, one reachable state each, two supported profiles and two installed languages requires eight cases. If only the journal is registered, the preflight names the missing confirmation. Resolve missing or removed states, changed geometry, locale differences and unresolved mounts before claiming complete coverage.
+
+Run the game's native suite for the planned cases. Drive the mounted UI, switch to the requested locale and viewport, wait for layout and assets, perform the action, verify its effect, and capture the matching full-resolution PNG. Record actual text extents, hit results, frame insets and painted gaps, including each [control's spacing coverage](screen-adaptation.md#register-visible-spacing). Bind every row and frame to its route, state, profile, locale and frozen inputs. Confirm the native runner passed and the same source was observed before and after the run.
+
+For a working example of a receiver-owned native command, the [Charge Pulse sample](https://github.com/qinbatista/qin-unity-skills/blob/master/examples/charge-pulse/UI-CASES.md) ships a `ResponsiveLayoutCases` test family. Set `SAMPLE` to the unlocked project copy, keep a graphics device available and use a short task-owned temporary path when the platform limits native socket paths. Run its confirmation case with the command below. Use the game's own approved CLI entry when present.
+
+```sh
+export CHARGE_PULSE_EVIDENCE="$RUN/frames"
+mkdir -p "$CHARGE_PULSE_EVIDENCE"
+python3 -B "$HOME/.agents/skills/qin-unity-skills/unity-code-skill/scripts/unity_cli_daily.py" test "$SAMPLE" --non-interactive --no-pager --mode EditMode --filter ResponsiveLayoutCases.ConfirmationMatchesCanvas --output "$RUN/confirmation.xml" -- -logFile "$RUN/confirmation.log"
+```
+
+That sample's XML and frames prove the selected layout case. For receivers that emit the portable JSONL, run the appropriate final command.
+
+```sh
+# Whole-game native evidence
+python3 -B "$VERIFY" "$RUN/expected.json" "$RUN/surface-evidence.jsonl" --whole-inventory "$RUN/whole-inventory.json"
+
+# Explicitly selected surfaces or a dependency-derived change set
+python3 -B "$VERIFY" "$RUN/selected.json" "$RUN/selected-evidence.jsonl"
+```
+
+- **Whole game.** Use every production surface and state, profile and locale. Require the native result, complete matrix and each separately owned functional check. Read the captured text and artwork at native resolution. Report independently exercised devices, injected geometry, provider boundaries, case counts, failed or pending cases, and the evidence location.
+- **Focused or changed.** Declare the requested selection first. For changed-only runs, include dependents of shared UI code, visual components, locale tables, fonts and layout profiles. Use the complete inventory when impact is unknown. Report the tested subset even if every selected case passes.
+- **Interrupted run.** Keep successful native case receipts and their original frame paths with the same frozen input digest. Rerun missing or failed cases and build one complete set with one accepted observation per key. Reject duplicate keys, stale inputs and missing frames. Start a new run after a source or fixture change. A preparation result or a partial registry alone cannot establish whole-game success.
+
 ## Hierarchy and reuse
 
 - Use one named parent per functional group, for example Header, Inventory Grid, or Dialog Actions. Within the group, give related text, icons and values bounded slots. An icon and its label belong to the same control. A list or grid owns its repeated items. Set the parent layout, padding, gaps, alignment and size constraints before adjusting individual children. Add a visible boundary only where it communicates a grouping.
 - Align peer edges, baselines, gutters and row starts. Keep a header or action group in one row when it fits readably. Center the complete icon-and-label group in its usable button face and each child in its own slot. Measure the actual painted area. Balance whitespace around the group, and use equal side slots when the label must stay on the parent's centerline. Explicitly left-align reading content where appropriate.
 - Check each subgroup against its parent and each interactive group against viewport and obstruction bounds. Contain text, glyphs, art, focus rings and hit targets. Reserve space for long labels and variable states. Use bounded wrapping, an approved compact layout or a clipped scroll viewport where needed. Preserve readability and usable touch sizes.
 - Reuse one template, style and accepted artwork for each shared role. Give each necessary instance its own data and action. Mount one instance per active screen or overlay slot, and update the mounted tree on data or geometry changes. Bind handlers once per lifetime, unbind on detach, and refresh only changed values. Use `ListView` virtualization for long collections when it fits the interaction. Release inactive views according to their owner. Reopen and resize to check that rows, callbacks and loads stay within the intended count.
-- For a Canvas alternative, map the same groups and slots to RectTransforms and Prefabs, with layout groups or anchors and one CanvasScaler. Preserve the same labels, artwork, visible and hit bounds, ordering, state, focus, actions and outcomes in equivalent viewports. Verify the two native hosts when delivering both.
+- When a receiving game has a legacy Canvas alongside the Toolkit panel, identify its existing sorting, focus and input owners. Verify that a Toolkit action resolves once in the real mixed scene and that dismissal restores the intended opener. Existing Canvas parity fixtures keep their own native assertions.
+
+## Keep visible UI groups separated
+
+Give independently painted controls and foreground surfaces a positive, deliberate gap wherever their edges meet visually. This applies to side-by-side and stacked groups, a heading and its Close control, a popup and retained header or bottom navigation, and a scroll body and fixed action. Give content a positive inset from its painted frame. A full-bleed background, scrim and the decorative layers of one authored component belong to that component's single composition.
+
+Author the gap in the owning group's reference units and scale it with that layout. Reserve it before fitting the children. If the pane cannot fit the gap, readable text and usable hit targets, reflow the groups or let the variable body scroll while keeping the title, dismissal and fixed actions reachable. Keep the active modal's input shield over any retained underlying actions. In a cramped pane, an intentional modal takeover can cover the old chrome completely.
+
+For sliced artwork, measure transparent trim before setting the content inset. Give the artwork a separate noninteractive element when the trim would consume the short pane. Reflow summaries and offers into columns where labels and hit targets fit. Leave enough of the scroll viewport visible to expose a complete row and keep fixed actions separate.
+
+Inspect the closest painted edges in one rendered frame, including trims, outset button faces, and focus or pressed states. Register the [minimum painted spacing](screen-adaptation.md#register-visible-spacing) and verify it on the native frame, including the inner edge of illustrated frames. Check the corresponding hit bounds independently. Replay first open, scroll end, nested close and return, and resizing the still-mounted modal. On foldables, retest on the outer and inner displays, including the shorter supported orientation. Use a fresh capture and a real input on each side of the gap.
+
+## Fit an illustrated stock list
+
+For a shop organized around its original illustration, agree on the intended visual prominence of the merchant and the number of products visible together. Use a native screenshot of each reference pane to check both. A secondary action such as refreshing inventory can follow the last item in the scroll view.
+
+Measure the mounted resource bar, navigation artwork and usable pane in one coordinate system. Reserve the tabs, a scroll viewport with the receiving game's target number of complete, tappable rows, and any fixed list action. Allow for frame insets and independent framebuffer rounding at the last complete row. Allocate the remaining space to the illustration. Scale the shopkeeper, speech and counter together around their shared baseline. When the backdrop also contains a painted copy of that subject, select the scenery-only portion before exposing more of it. In a wide pane, place the list beside the illustration when that preserves the column widths. Bound the illustration scale so short panes can still scroll. When a mounted shop shares its host scenery, check the standalone background image and the screen container’s opaque fill. Inspect the rendered pixels around the stall on a wide screen and on each side of a hinge.
+
+For a two-column shop, reserve the dock height only in the column it occupies. Fit the illustration from its parent pane. When the owner asks to extend a stall vertically, measure the roof peak and painted foot at the same reference size before and after. Fit the original canopy, cabinet, actor and effects with one uniform scale around their shared countertop. Measure painted bounds separately from transparent texture margins before assigning the remaining width to the listing. Preserve the adjacent ledger and the proportions of the character and speech. If a cabinet must continue behind a navigation rail, draw non-picking wood to the visible pane edge. Repeat only a grain strip. Crop a repeat to fit the available height at its native scale, mirror adjacent copies to match their seams, and paint the top lip and bottom trim once. Check the last framebuffer row and each foreground icon. Measure the painted bottom of each tab against the top of the list frame on a populated, refreshable shop. When state textures have different transparent padding, compensate for their alpha bounds so the visible tab widths, heights and baseline agree. Use one caption size, and inspect the separation between neighboring painted faces. When the tabs belong behind the panel, align the outside painted edges of the whole row to the panel and put the non-picking rim over the tab feet. Keep the captions clear of the overlap and the top of the row clear of header controls. A refresh action below the last row must not add an inset above the list. Use stable parent dimensions when responding to resize events and verify that the shared dock returns to its original position when the shop closes.
+
+Use a single font size per semantic role within each viewport. Reserve width for the complete formatted price and currency icon, then assign the remaining space to the item name. Wrap long action labels at their common size. Compare short and long prices side by side and measure actual text against the available width. Audit post-layout text vertex callbacks as well as auto-size styles. A per-label mesh fit can silently shrink glyphs after their resolved font sizes match. At native resolution, compare the same word or digit across adjacent rows and require that the longest translated action word fits intact. Anchor the catalog to the highest painted navigation control, including protruding artwork, on cold entry and resize. A nominal footer height must never replace the measured clearance. Check the final glyph bounds in the local content box. If a left-aligned glyph extends past its text bearing, translate the line into the reserved box at its authored size. If the line itself is wider or taller than the box, reallocate space or wrap at the shared role size. In a narrow landscape column, size the icon, amount and action for that column and check the longest name in each supported language.
+
+Open the ordinary shop with real stock, including an affordable offer and a disabled or long localized action. Count only rows fully inside the scroll viewport whose native button receives the hit. Check the last item after scrolling, separation from the fixed action and dock, and the roof's clearance from the resource bar. Compare a cold open and a live resize or fold. Record the native frame at its actual aspect ratio and check the storefront preview separately if it uses the same image.
 
 ## Fit and anchor
 
 - Use [screen adaptation](screen-adaptation.md) for scaling, safe areas and painted bounds. In Toolkit, use parent-relative layout, flex and native anchors.
 - Read the current state on mount and invoke the owning action directly. Use the owning change callbacks for geometry, values and text.
+
+## Import and inspect the mounted tree
+
+1. Sketch the functional hierarchy first. For a journal, a fixed heading, one scrolling list and a fixed footer express the layout. A wrapper earns its place by owning alignment, a clip, a template boundary, a hit target or an effect. Remove empty wrappers, duplicate frames and alternate copies of the same screen for different devices. Use short USS class selectors for shared roles and stable element names for binding.
+2. Import the UXML, USS and template dependencies in the receiving Unity version. Check importer diagnostics, the `UnityEngine.UIElements` namespace, case-sensitive asset references and the element types available in that runtime. Use its supported USS properties, selectors and units. Express a responsive variant with a class on the mounted owner. Browser CSS features such as media queries and grid need a native layout equivalent. [Unity UXML](https://docs.unity3d.com/6000.0/Documentation/Manual/UIE-WritingUXMLTemplate.html)
+3. Mount through the actual `UIDocument` or screen entry. Check that each required binding resolves once **within its instance** and has the expected type. Inspect the live hierarchy. `Instantiate()` adds a `TemplateContainer` whose sizing participates in flex layout. Use `CloneTree(parent)` when that parent already owns the slot. Check the resolved size, style and native pick of a real instance after layout settles. In narrow and wide panes, inspect the resolved text color against the painted background in the native render and correct the owning shared selector if a theme override makes the text hard to read. [Unity template instantiation](https://docs.unity3d.com/6000.0/Documentation/Manual/UIE-LoadingUXMLcsharp.html)
+4. Keep template references and callbacks with the mounted component. For a recycled list row, bind its current item and clear item-specific state and subscriptions on unbind. Scroll away and back, then activate the row. Confirm the intended item receives one action. Resize, change locale and return to the initial pane. Count mounted items and compare identities, selection, focus and the visible scroll item. Reopening a deliberately destroyed page should create exactly its expected tree.
+
+## Give actions visible feedback
+
+Give each screen a cue tied to its purpose. A journal or inventory can reveal its foreground briefly when opened. Play that entrance once per opening so resizing, folding and language changes preserve the reading position. For a button, acknowledge the press immediately with a brief tint or a small scale change on the visual face inside the stable hit target. For a settings change, show the new value. For a long-running action, expose its actual progress or pending state. Keep reading text and idle screens steady.
+
+Share a USS state rule across controls with the same role. Name the properties to transition, such as `scale` or `background-color`. Keep the focus indicator and a non-color cue legible through the transition. Restore the authored style when a press is released, cancelled, disabled, detached or recycled. With reduced motion enabled, give immediate static feedback. Let the control's normal activation path dispatch the action independently of animation completion. [Unity USS transitions](https://docs.unity3d.com/6000.0/Documentation/Manual/UIE-Transitions.html)
+
+Exercise a held press, release, cancellation and keyboard submission. During the effect, pick at an edge of the original target and check a neighboring control's bounds. Inspect the rendered pressed and released states, confirm the action count and repeat with reduced motion. For non-interactive content, exercise the meaningful change the screen presents, such as the current list position or updated value.
 
 ## Check buttons and destination pages
 
@@ -27,7 +126,7 @@ Localization is required for every game. Establish the project's locale list, de
 ### Bind player-facing text by key
 
 - Inventory titles, buttons, tabs, labels, item names and descriptions, dialogs, subtitles, tutorials, tooltips, accessibility text, and loading, empty, disabled and error messages. Keep player-facing copy in locale resources. UXML, C#, Canvas Prefabs, scene fields and artwork supply structure, stable keys or data. Use text-free artwork with a runtime text slot, or route indispensable lettering through a locale-keyed artwork variant.
-- Give every authored string a stable semantic key and translator context. Bind both Toolkit and Canvas to the same localization owner. For existing games, reuse their current tables and service. Validate completeness, duplicate keys and placeholder contracts before accepting a locale. Use the declared fallback when needed and surface the affected keys so a fallback does not count as a completed translation.
+- Give every authored string a stable semantic key and translator context. Bind the Toolkit tree to the game's localization owner. A coexisting legacy Canvas can consume those same keys. For existing games, reuse their current tables and service. Validate completeness, duplicate keys and placeholder contracts before accepting a locale. Use the declared fallback when needed and surface the affected keys so a fallback does not count as a completed translation.
 - Pass typed values to complete localized messages. Use locale-aware numbers, dates, time, units, currency and plurals as applicable. Let translators reorder arguments. Use stable action IDs and data identifiers for code and navigation. Render player names or other user-provided content as data, and localize the surrounding message. [Unity LocalizedString](https://docs.unity3d.com/Packages/com.unity.localization@1.5/api/UnityEngine.Localization.LocalizedString.html) · [Unity Smart Strings](https://docs.unity3d.com/Packages/com.unity.localization@1.5/manual/Smart/SmartStrings.html)
 - Resolve text and fonts on mount. Subscribe once while the view is active, refresh the mounted text on locale or data changes, and remove subscriptions on unbind. If resources load asynchronously, apply the latest selected locale and expose the real loading or fallback state. Keep selection, modal state, focus and meaningful scroll position when refreshing the screen.
 
