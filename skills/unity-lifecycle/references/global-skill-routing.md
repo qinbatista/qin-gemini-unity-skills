@@ -32,7 +32,7 @@ Pick the result below, open its domain menu, then read the linked headings for t
 | Build a Player for testing, or verify a package already produced | [Build](../../unity-testing-skill/SKILL.md#test-packaging) or [inspect an existing package](../../unity-testing-skill/SKILL.md#existing-test-package) |
 | Configure scene lighting, a 2D or 3D system, Player Settings or release distribution | [Project settings and release](#project-settings-and-release) |
 
-Add a second domain for an actual dependency, change or proof. Audit any Unity image touched through Assets. A lookup ends at the rule. A change includes prerequisites and verification at the real consumer. Follow the headings or pass a menu fragment such as `"#optimize-by-cost"` to the [section reader](#read-one-section).
+Add a second domain for an actual dependency, change or proof. Audit any Unity image touched through Assets. Route any Unity CLI folder creation, isolated project copy, frame capture, or test video recording through [Unity CLI and recording output locations](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations) (`Cache/temp-<task>/` by default unless another destination is explicitly declared; never create ad-hoc `Delivery/` or `Deliver/` folders). A lookup ends at the rule. A change includes prerequisites and verification at the real consumer. Follow the headings or pass a menu fragment such as `"#optimize-by-cost"` to the [section reader](#read-one-section).
 
 ## Optimize by cost
 

@@ -44,7 +44,7 @@ Follow the receiving game’s selected test target for each platform. For a task
 
 ## Playable scene review
 
-When asked to assess a playable scene, capture the actual Play Mode or Player state at the intended camera scale. Use motion and input evidence for feedback, control response or stutter. Judge the scene against its genre, platform and brief.
+When asked to assess a playable scene, capture the actual Play Mode or Player state at the intended camera scale. Write all captured frames, videos, and logs inside the project's ignored `Cache/temp-<task>/` run unless another destination is explicitly declared (see [Unity CLI and recording output locations](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations); never invent `Delivery/` or `Deliver/` folders), and clean up immediately after delivery. Use motion and input evidence for feedback, control response or stutter. Judge the scene against its genre, platform and brief.
 
 - Check that the player, hazards, goals, interactables, pickups, projectiles and navigation cues stay readable. The camera should show upcoming action and keep important actors in frame.
 - Read the HUD, meters, scores and prompts while moving. Buttons and overlays must leave the action visible. Check sprites, lighting, particles, environment and menus together for a consistent visual style.

@@ -106,8 +106,11 @@ def main():
     parser.add_argument("--editor", type=Path, help="Explicit editor path. Omit to select the fixture's exact Unity version.")
     parser.add_argument("--launcher", type=Path, default=CLI)
     args = parser.parse_args()
+    work = args.work.resolve()
+    if not any(p.name.startswith("temp-") and p.parent.name == "Cache" for p in work.parents):
+        parser.error("--work must be inside an allocated project Cache/temp-* directory")
     editor = args.editor.resolve() if args.editor else None
-    create_receiver(args.work.resolve(), args.trial, editor, args.launcher.resolve())
+    create_receiver(work, args.trial, editor, args.launcher.resolve())
 
 
 if __name__ == "__main__":

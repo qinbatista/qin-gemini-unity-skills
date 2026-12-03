@@ -129,6 +129,10 @@ def main():
     parser.add_argument("--cloudburst", type=Path, help="Also check all three focused replay_cloudburst camera takes")
     parser.add_argument("--caption-font", type=Path, help="Rebuild both approved reels with the original Hiragino Sans GB TTC")
     args = parser.parse_args()
+    output = args.output.resolve()
+    if not any(p.name.startswith("temp-") and p.parent.name == "Cache" for p in output.parents):
+        parser.error("--output must be inside an allocated project Cache/temp-* directory")
+    args.output = output
     gold = json.loads(BASELINE.read_text(encoding="utf-8"))
     report = verify_lanes(args.work, gold)
     args.output.mkdir(parents=True, exist_ok=False)

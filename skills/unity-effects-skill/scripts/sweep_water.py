@@ -116,5 +116,8 @@ def sweep(work):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--work", required=True, type=Path, help="A new output directory in task Cache")
-    print(json.dumps(sweep(parser.parse_args().work.resolve()), sort_keys=True))
+    parser.add_argument("--work", required=True, type=Path, help="A new output directory inside Cache/temp-*")
+    work = parser.parse_args().work.resolve()
+    if not any(p.name.startswith("temp-") and p.parent.name == "Cache" for p in work.parents):
+        parser.error("--work must be inside an allocated project Cache/temp-* directory")
+    print(json.dumps(sweep(work), sort_keys=True))

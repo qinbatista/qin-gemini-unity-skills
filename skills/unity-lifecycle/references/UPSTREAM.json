@@ -1,9 +1,9 @@
 {
   "repo": "https://github.com/qinbatista/qin-unity-skills",
   "branch": "master",
-  "commit": "5e4e9d4dc8fe864b7d466e18e8c4a8758ccd69a8",
-  "commit_date": "2026-12-03T02:31:17Z",
-  "commit_subject": "Refresh qin-unity-skills marketplace files",
+  "commit": "41e0dcfa50c20a92689811065d665265593e33f2",
+  "commit_date": "2026-12-02T18:42:16-08:00",
+  "commit_subject": "Standardize Unity CLI and recording outputs to Cache/temp-* across all Unity skills and replay scripts",
   "synced_at": "2026-12-02",
   "mirrored_skills": [
     "unity-animation-skill",
