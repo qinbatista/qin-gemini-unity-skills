@@ -29,6 +29,12 @@ Allow a portrait-first screen to use a landscape composition as soon as its **us
 - **An avatar fit the rectangular inset but touched the rounded split corner.** The icon, press artwork and hit target have different envelopes. Intersect the current pane with the exposed glass limits, count existing safe clearance once, and reserve the divider-facing margin separately. Replay left and right split origins at the same size and pick the neighboring resource. Revision `1e1c5e24`. [Rounded corners](screen-adaptation.md#clear-rounded-window-corners)
 - **The inner header inherited an outer camera gap.** The inactive panel's cutout survived transfer. Bind the reservation to the display and window that produced it, then reread on transfer even at equal dimensions. Compare an automated warm outer-to-inner replay with a clean inner baseline and an ordinary window of the same size. Cover the physical inner cold launch in the inner batch. Revisions `3aa4fb56`, `03951dce`.
 
+### Camp menu and overlays
+
+Production Main keeps the same shared account header and five bottom navigation actions across every Camp page and overlay. Open the cash shop from paid cash, then enter each supported confirmation and recovery state. Keep the original controls mounted in order at their Camp anchors. Paint the five-button wood behind their hit targets. Fit the shop or modal, its scrolling contents and its input shield in the body between the two bars. The released Game scene has its own River tool shelf and gameplay input.
+
+On the native 4K Simplified Chinese cash-shop replay at game revision `01961439`, all five actions were absent while the shop was open and reappeared on its close. Use that opening frame as the regression. Inspect the open shop at each supported size, compare both bars against Camp at the same size, and activate each real navigation action while the shop is still visible. Repeat with the dialog open during a resize. A close followed by the restored Camp frame proves the return path only. [Menu shell procedure](adaptation-guide.md#keep-the-declared-menu-shell-mounted)
+
 ### Bottom controls and the playfield
 
 - **The dock was mathematically at the bottom but wood floated above the edge.** Transparent texture trim and rounded ends hid the final painted row. Dock the painted backing to the active pane and position its five tab targets separately. Sample several interior columns on the last raster row, check the exposed corners and tap both end tabs. Revisions `6a113eea`, `13b5e83b`, `5d7df63f`.
@@ -38,9 +44,9 @@ Allow a portrait-first screen to use a landscape composition as soon as its **us
 ### Shops, lists and dialogs
 
 - **The shop chose a wide layout that spilled through a tabletop hinge.** A nested storefront used a larger host rectangle than the Camp pane it occupied. Read the actual mounted foreground host. Keep the stall and ledger in that pane, with enough room for a complete row and its action. Open the cabinet there and reach all six drawers. Revisions `14e2cdaa`, `84175dfd`.
-- **A wide ledger clipped stock text and the navigation covered the last row.** Reserve the painted stall and dock on the left, then allocate the right-hand ledger's price and purchase columns before fitting the localized item name. Align the painted tabs with the list frame. Pick the first and last available Buy actions with the longest supported copy. Revisions `ea2bc0fe`, `12c5e69f`, `b02c4a66`.
+- **A wide ledger clipped stock text and the navigation covered the last row.** Reserve the original Camp header and five-action dock first. Fit the stall and ledger into the body above the dock, then allocate the ledger's price and purchase columns before fitting the localized item name. Align the painted tabs with the list frame. Pick the first and last available Buy actions with the longest supported copy. Revisions `ea2bc0fe`, `12c5e69f`, `b02c4a66`.
 - **The merchant's speech bubble moved on every layout pass.** Its clearance calculation included a margin applied by the preceding pass. Calculate from the authored bubble position and the mounted HUD where their horizontal spans meet. Return to the same viewport with the shop open and compare two settled passes. Revisions `a5fa10cc`, `30612153`.
-- **A modal looked open while a shared Camp control could intercept input.** The embedded quantity dialog and the persistent chrome belonged to different layers. Put the scrim and dialog above the retained controls, pin Cancel and Confirm inside the usable pane, and scroll the variable body. Pick both buttons, verify the background stays shielded and recover the opener after dismissal. Revisions `4694e3d9`, `f4c7d54d`.
+- **An underlying shop action could receive a touch intended for an open quantity dialog.** Keep the shield above the shop body and under the separately owned Camp bars. Pin Cancel and Confirm inside the usable body, scroll the variable contents and verify that a covered item cannot receive a purchase tap. Verify the shared navigation separately while the dialog is open, then test Cancel and focus return.
 - **Bag and Codex content disappeared into the folded artwork.** Keeping the page rectangle inside the pane left the empty-state illustration and specimen details outside their painted slots. Fit each landmark and its caption into the foreground pane. Open the first specimen, return, then inspect the empty bag and its action. Revisions `bc182a8e`, `5d7df63f`.
 
 ## Worked shop record
@@ -58,15 +64,16 @@ This is the [screen record](screen-adaptation-record.md) filled for the embedded
 - **Orientation** — Upright phone by default. Confirmed Duo panels permit upright and both landscape turns at the reviewed revision.
 - **Reference and scale** — The game declares 2160 × 3840 portrait and 3840 × 2160 landscape. Preserve source-art proportions under the panel's uniform fit.
 - **Current geometry** — Use the app window for scenery, the selected Camp pane for controls and the settled painted HUD and dock for content limits. Record the active aperture or separating hinge in panel units.
-- **Update and restore** — Keep the Buy tab, item and open quantity state through transfer. On return to portrait, release the landscape stall offsets, scaling and dock placement.
+- **Update and restore** — Keep the Buy tab, item and open quantity state through transfer. On return to portrait, release the landscape body offsets and scaling. The same Camp navigation owner positions its five actions on every route.
 
 ### Regions
 
 | Group and owner | Bounds and anchor | Portrait → wide layout | Fit and overflow | Painted and hit checks |
 | --- | --- | --- | --- | --- |
-| Stall, speech and Camp dock | Foreground pane and mounted HUD | Stall above ledger → stall and dock on the left | Fit the original illustration. Use compact storefront when tall art leaves too few complete rows. | Speech clears HUD, wood reaches its edge, dock actions pick their own targets. |
+| Camp header and dock | Same parent, anchors and order as Camp at the same viewport | Both remain in place while the shop body reflows | Keep each original action and its painted backing visible. | Compare both bars with Camp while the shop and quantity dialog are open and exercise their actions. |
+| Stall and speech | Body between Camp header and dock | Place the stall above or beside the ledger when the declared fit permits | Fit the original illustration. Use the compact storefront when tall art leaves too few complete rows. | Speech clears both bars and the stock list. |
 | Tabs and stock ledger | Between painted tabs and dock, inside active pane | Full-width list → right column | Reserve price and action widths, then fit item copy. Scroll stock in the remaining height. | Painted tab join, first and last Buy action, complete localized glyphs. |
-| Quantity dialog | Scrim across window, card inside safe foreground | Center card inside the current usable region | Pin Cancel and Confirm. Scroll variable content in a short pane. | Both picks reach the dialog. Cancel restores its opener and displayed quantity. |
+| Quantity dialog | Shield within the shop body between the original Camp bars | Center the card inside the current usable body | Pin Cancel and Confirm. Scroll variable content in a short pane. | The dialog receives both actions. Covered stock ignores the pointer. The header and five navigation actions remain visible and pickable. Cancel restores its opener and quantity. |
 
 ### Exceptions
 
@@ -77,8 +84,8 @@ This is the [screen record](screen-adaptation-record.md) filled for the embedded
 
 ### Acceptance
 
-- **Cases** — The game's registered profiles, three locales and reachable Buy states. Include short portrait, both cover turns, inner landscape and tabletop.
-- **Live sequence** — On inner, enter Buy, scroll and leave quantity open. Close the hinge once. On outer, verify the same item and quantity, cancel and return to Camp.
+- **Cases** — The game's registered profiles, three locales and reachable Buy states. Include short portrait, both cover turns, inner landscape and tabletop. Replay the reported 940 × 626 English Buy view with stock on the right and Reset below it. Compare the open shop with Camp at that same size, then repeat in Simplified Chinese and Spanish. The wooden dock must span beneath both columns, with all five original actions at their Camp positions. Capture both views and tap each destination while Buy is open.
+- **Live sequence** — On inner, enter Buy, scroll and leave quantity open. Close the hinge once. On outer, verify the same item and quantity, cancel and return to Camp. Also keep Buy open through 940 × 626 → 446 × 792 → 940 × 626 in all three languages. Compare the ledger, Reset, list clip, first and last stock cards, wooden backing and five-action dock on return. Count complete visible rows on every native frame from the first painted stock through settlement and after returning to landscape. Record the item IDs, bounds, scroll offset and consecutive frame numbers alongside the unmodified images.
 - **Pass conditions** — Full item names and prices within the paper, positive dock clearance, reachable final stock row, one action per tap, same tab and return target.
 - **Evidence** — Save the mounted scene, revision, profile, locale, window and raster sizes, full frame, native pick and action outcome for each result. A historical fix identifies a regression to replay.
 

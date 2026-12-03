@@ -6,6 +6,7 @@ Copy this record into the receiving game's UI documentation for one mounted surf
 
 - **Surface ID and route** — [production scene → opener → mounted UXML root → return target]
 - **Owners** — [UIDocument or PanelRenderer, PanelSettings, UXML, USS, geometry controller, input owner]
+- **Persistent shell** — [owning scene, shared header and navigation nodes, action order and anchors, pages and modal states that inherit them, body shield bounds, separately owned gameplay HUD if applicable]
 - **States and locales** — [state IDs that change layout or input, installed locale IDs, font/fallback owner]
 
 ## Window policy

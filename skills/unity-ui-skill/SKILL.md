@@ -21,6 +21,7 @@ For a new screen follow [Build a screen](#build-a-screen). For an existing page 
 
 | Problem | Read and verify |
 | --- | --- |
+| A menu page, payment view or dialog drops the header or main navigation | [Keep the declared menu shell mounted](references/adaptation-guide.md#keep-the-declared-menu-shell-mounted). Test the genuine page controls while the overlay is visible. |
 | A new or existing surface needs a reusable layout specification | [Apply the common rules](references/adaptation-guide.md) using the [screen record](references/screen-adaptation-record.md). Compare the [completed shop example](references/gold-panner.md#worked-shop-record). |
 | A portrait game must enter landscape on a confirmed foldable display | [Gold Panner orientation policy and reflow](references/gold-panner.md#portrait-game-in-a-landscape-window). Verify both cover turns, inner cold launch, open-page transfer and restoration. |
 | All screens, states, locales and supported devices in a game | [Register the game and run whole-game UI verification](references/layout-and-input.md#run-whole-game-ui-verification). Reconcile production discovery with the registry before running the native matrix. |

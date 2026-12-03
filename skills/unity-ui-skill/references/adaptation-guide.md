@@ -8,6 +8,14 @@ Open the page through its production route. Identify its UIDocument or PanelRend
 
 Put the region structure and reading order in UXML. Use USS classes for the approved arrangements and visual states. Let one C# owner read current window geometry and apply classes or local offsets to the mounted elements. Keep focus, scroll position, selected item and action bindings with that instance. The game-wide profile and geometry reader feed every screen record. [Screen profiles and binding](screen-profiles.md#bind-the-result)
 
+## Keep the declared menu shell mounted
+
+When the receiving game declares a shared header and navigation bar across its menu, list the routes that inherit them. Include child pages, payment, recovery, confirmation and error views. Record any gameplay scene with its own HUD and input owner. Let the shell own the actual header and navigation instances, their order, anchors, painted backing and actions. Change the content host when a page opens. A resize preserves the same page, control instances and authored composition. Use the remaining body space for a list, scroll view or dialog.
+
+For a modal inside this shell, fit the card and its input shield between the painted header and navigation. The shield blocks the underlying body. Keep the declared shell controls visible and operable. On a shell action, dismiss or replace the current body through its normal navigation owner. Verify the intended destination and one action per tap. Give an external platform purchase sheet or a separately owned gameplay scene its own window and input record.
+
+Open each affected page through the production menu and keep it open while resizing, rotating or folding. Compare its actual shell nodes, order, painted edges and touch bounds with the home page at the same geometry. Save the full frame with the modal visible, hit each declared action and an obscured body target, then return to the original route and focus. Reopen the modal between navigation trials. A passing close-and-return alone establishes only that path.
+
 ## Choose the space before placing the group
 
 | Region | Placement rule | Smallest useful check |

@@ -32,7 +32,7 @@ For linked work use `explain unity-game-testing` and the project's test map, run
 
 ## Prepare and run
 
-Keep automation with its Editor-only or external owner and scratch in the receiving project's task Cache. Follow the tester’s or receiving game’s selected runtime and host for each platform. When the runtime is unspecified, prefer an available authorized physical device, then a compatible emulator or simulator. When the host is unspecified and its local ABI cannot run the case, use the configured compatible host. Preserve package identity and effective defaults.
+Keep automation with its Editor-only or external owner and scratch in the receiving project's task Cache. Follow the tester’s or receiving game’s selected runtime and host for each platform. When the runtime is unspecified, prefer an available authorized physical device, then a compatible emulator or simulator. Do not download, create, or retain local iOS Simulator runtimes/devices (`~/Library/Developer/CoreSimulator`) or Android AVD images unless explicitly requested; shut down and delete any disposable task Simulator device and its caches immediately at task finish. When the host is unspecified and its local ABI cannot run the case, use the configured compatible host. Preserve package identity and effective defaults.
 
 ## Test packaging
 
@@ -48,4 +48,4 @@ When the requested verification needs a new package, [select the packaging owner
 
 ## Interpret and deliver
 
-Report the actual scene, runtime, result and evidence type. Attribute Editor, device, simulator, fake or test-network provider, and store results to their own runs. Release consumed scratch once the verified evidence reaches its owner.
+Report the actual scene, runtime, result and evidence type. Attribute Editor, device, simulator, fake or test-network provider, and store results to their own runs. Never commit Unity Play/capture videos (`.mp4`, `.mov`, `.webm`, comparison `.gif`), raw frame dumps (`.ppm` or PNG frame sequences), build packages, or capture directories (`Documentation/GameplayReview/`, `Delivery/`, `Outputs/`) into Git; keep all verification media strictly inside the allocated ignored `Cache/temp-<task>/` run, inspect/deliver there, and release consumed scratch, media, and any detached verification worktrees immediately once verified delivery completes.
