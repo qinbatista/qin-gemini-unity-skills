@@ -27,6 +27,10 @@ Use [state and side-effect ownership](https://github.com/qinbatista/qin-codex-sk
 
 ## Purchase and durable side effects
 
+Choose the backend from the game's build profile. Classify each payment from Apple’s signed transaction or Google Play’s authenticated purchase response. A first-time buyer can have an empty purchase history. When the store first identifies the environment after checkout, verify the order before crediting its wallet. Keep the order’s grant ID for confirmation and recovery. A later shop refresh reads the active wallet even if the last processed order belonged to another wallet.
+
+Read the initialized backend environment from its runtime owner before enabling purchases. Multiple Unity Services initializers can reuse a prior environment. Surface a mismatch and allow recovery through the receiving game's startup contract. Select the wallet and grant using the server-verified store transaction, bound to the app, product and authenticated player. A TestFlight Release uses the production backend with Apple Sandbox. When integrating the SDK into another game, open Unity Testing from the [task menu](global-skill-routing.md#choose-by-task) and select its in-app purchase check.
+
 Establish the provider and exact reward, persistence, confirmation and wallet owners before wiring purchase UI. For an explicitly local diagnostic adapter that owns native pending confirmation, commit and read back the local reward and transaction ledger before confirming that pending order. Preserve deduplication across restart and a failed confirmation. A server-authoritative provider retains its own confirmation and wallet contract. Its final result updates the receiver through that boundary.
 
 Verify transaction identity, repeated callbacks, save or provider failure, pending recovery, reentry and process restart where applicable. Record provider confirmation, persistence and authoritative balance with their separate evidence. Use a clearly labeled simulation only for its authorized local test scope. Exercise actual native store flow in the selected environment when making a store claim.

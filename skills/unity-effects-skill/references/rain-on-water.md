@@ -31,10 +31,10 @@ For slow inspection, crop the native frames around the measured impact and play 
 
 ## Replay this shot
 
-Run the [native capture](../scripts/replay_rain_study.py) from the installed Effects Skill directory. Select a graphics-enabled Unity 6000.6.7f1 Editor and the receiving project's registered Unity launcher. The Python 3 replay uses NumPy and Pillow for image comparisons. Use `py -3` on Windows. Choose a new child of your task Cache for `--work`.
+Run the [native capture](../scripts/replay_rain_study.py) from the [tagged Cache workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Select a graphics-enabled Unity 6000.6.7f1 Editor and the receiving project's registered Unity launcher. The Python 3 replay uses NumPy and Pillow for image comparisons. Use `py -3` on Windows. Choose a new child of your task Cache for `--work`. Use the absolute installed Effects Skill path for `<skill>`.
 
 ```text
-python3 -B scripts/replay_rain_study.py --work "<project>/Cache/temp-<run>/rain" --editor "<Unity executable>" --launcher "<registered Unity CLI Python script>"
+python3 -B "<skill>/scripts/replay_rain_study.py" --work "<project>/Cache/temp-<run>/rain" --editor "<Unity executable>" --launcher "<registered Unity CLI Python script>"
 ```
 
 The [drop timeline](../scripts/rain-study/RainDropTimeline.cs) schedules the emissions. The [native receiver](../scripts/rain-study/NativeRainStudy.cs) advances two independent ponds on a 120 Hz clock and records a matched pair of 960 × 540 frames at 30 fps. The [presentation shader](../assets/rain-study/RainStudy.shader) uses an original generated woodland backdrop and a [wet-region mask](../assets/rain-study/ShoreMask.png). To adapt the shot to a game camera, supply the receiving artwork, align its water mask and use the same world-to-screen mapping for impacts and field sampling.

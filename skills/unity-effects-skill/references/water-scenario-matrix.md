@@ -19,25 +19,25 @@ Watch the [four-chapter water matrix](../assets/water-scenario-matrix.mp4) for t
 3. Choose the matched physical control in the family guide. Capture the same camera, seed and time on both runs. Change the gate, gravity, collision, current, input charge or impact transfer. Compare the state and visible silhouette together.
 4. Recreate the affected family in two independent projects. The replay checks exact field and camera outputs, writes the per-case measurements to `FluidVerification.json` and exports each uncut take to `Subjects/`. Open `Review.html` to play a case or inspect its matched control. When the recorded camera comparison cannot resolve a weak inlet impact, the review displays both native GPU water-height grids at the strongest measured response and labels their shared colour scale.
 
-From the installed Effects Skill, use the receiving project's registered native launcher if one exists. Use `py -3 -B` in Windows PowerShell.
+From the [tagged Cache workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations), use the receiving project's registered native launcher if one exists. Use `py -3 -B` in Windows PowerShell. Use the absolute installed Effects Skill path for `<skill>`.
 
 ```sh
-python3 -B scripts/fluid_mixer.py --project "/path/to/Game" --destination Assets/Effects/Water
-python3 -B scripts/compose_water.py --project "/path/to/Game" --template Assets/Effects/Water --name HarborWake --profile boat-wake --drive .9 --wave-speed 1.4
-python3 -B scripts/compose_water.py --project "/path/to/Game" --template Assets/Effects/Water --name CliffDrop --profile drip --count 1 --span 0
-python3 -B scripts/replay_fluids.py --editor "/path/to/Unity" --launcher "/path/to/registered/unity_cli_daily.py" --work "/path/to/task/Cache/temp-run/replay" --case all --preview --video
-python3 -B scripts/sweep_water.py --work "/path/to/task/Cache/temp-run/authoring"
+python3 -B "<skill>/scripts/fluid_mixer.py" --project "/path/to/Game" --destination Assets/Effects/Water
+python3 -B "<skill>/scripts/compose_water.py" --project "/path/to/Game" --template Assets/Effects/Water --name HarborWake --profile boat-wake --drive .9 --wave-speed 1.4
+python3 -B "<skill>/scripts/compose_water.py" --project "/path/to/Game" --template Assets/Effects/Water --name CliffDrop --profile drip --count 1 --span 0
+python3 -B "<skill>/scripts/replay_fluids.py" --editor "/path/to/Unity" --launcher "/path/to/registered/unity_cli_daily.py" --work "/path/to/task/Cache/temp-run/replay" --case all --preview --video
+python3 -B "<skill>/scripts/sweep_water.py" --work "/path/to/task/Cache/temp-run/authoring"
 ```
 
 ## Check the original recordings
 
 Choose the case by its stable ID in the [named template library](water-template-library.md). The selector contains 37 public subjects. The original 30 fps montage shows 21 of those subjects in four chapters. Its final row contains WeightlessMass, SingleLedgeDrop and the original WideCloudburst. The refined cloudburst has its own three-take probe.
 
-From the installed Effects Skill, run these commands in fresh directories under your task cache. The first command runs both Unity receivers. The second checks the native frames, controls, sampled solver states and exported movies against the [frozen original signatures](../assets/water-library-baseline.json). Its optional caption step recreates both complete films. Supply the original Hiragino Sans GB TTC font for the Chinese captions. The original envelope is Unity 6000.6.7f1, Apple M3 Max, Metal and seed 29411. Byte-identical movie acceptance uses FFmpeg 9.0.2, Pillow 13.0.0, Arial for the original English board and Hiragino Sans GB for its Chinese overlay. The baseline includes both font signatures.
+Run these commands from the tagged workspace with fresh output directories inside it. The first command runs both Unity receivers. The second checks the native frames, controls, sampled solver states and exported movies against the [frozen original signatures](../assets/water-library-baseline.json). Its optional caption step recreates both complete films. Supply the original Hiragino Sans GB TTC font for the Chinese captions. The original envelope is Unity 6000.6.7f1, Apple M3 Max, Metal and seed 29411. Byte-identical movie acceptance uses FFmpeg 9.0.2, Pillow 13.0.0, Arial for the original English board and Hiragino Sans GB for its Chinese overlay. The baseline includes both font signatures.
 
 ```sh
-python3 -B scripts/replay_fluids.py --case all --edition original --library-only --seed 29411 --editor "<Unity editor>" --launcher "<registered Unity CLI Python script>" --work "<task-cache>/original"
-python3 -B scripts/verify_water_library.py --work "<task-cache>/original" --output "<task-cache>/checked" --caption-font "/System/Library/Fonts/Hiragino Sans GB.ttc"
+python3 -B "<skill>/scripts/replay_fluids.py" --case all --edition original --library-only --seed 29411 --editor "<Unity editor>" --launcher "<registered Unity CLI Python script>" --work "<task-cache>/original"
+python3 -B "<skill>/scripts/verify_water_library.py" --work "<task-cache>/original" --output "<task-cache>/checked" --caption-font "/System/Library/Fonts/Hiragino Sans GB.ttc"
 ```
 
 For both storm editions and their zero-wave control, run [the cloudburst probe](wide-cloudburst.md#author-and-replay) and add `--cloudburst "<probe-work>"` to the verification command. A mismatch identifies the receiver, case and failed signature. Each subject hash covers the sorted relative filenames and file contents under its native capture directory. The movie has a separate digest. Keep the accepted signatures when changing a recipe and record a separate version for a newly approved look. For private game shots, retain the receiving scene, input sequence, project revision, adapter and movie hashes with the game.

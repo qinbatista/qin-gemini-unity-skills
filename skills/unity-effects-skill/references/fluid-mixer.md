@@ -25,10 +25,10 @@ Use this entry for 2D water flow and water spells. Use the [profile, prefab and 
 
 Use the game's planning brief to select one subject, its trigger, camera, attachment and sorting layer. Match the reference's free flight, first contact and settling before changing the recipe. Confirm the project's render pipeline and package lock. The supplied receiver uses Unity 6000.6.7f1 with URP, Shader Graph and VFX Graph 17.6.0. The runtime requires a compute-capable GPU with random-write RGBA16F, RGBA32F and RG32F textures as checked by FluidMixSimulation. Run the native replay again when porting to a different editor, pipeline or backend.
 
-From the installed Skill directory run the [template installer](../scripts/fluid_mixer.py) with the receiving Unity project. Use `py -3 -B` on Windows or `python3 -B` on macOS/Linux.
+From the [tagged Cache workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations), run the [template installer](../scripts/fluid_mixer.py) with the receiving Unity project. Use `py -3 -B` on Windows or `python3 -B` on macOS/Linux. Use the absolute installed Effects Skill path for `<skill>`.
 
 ```sh
-python3 -B scripts/fluid_mixer.py --project "/path/to/MyGame" --destination Assets/Effects/Water
+python3 -B "<skill>/scripts/fluid_mixer.py" --project "/path/to/MyGame" --destination Assets/Effects/Water
 ```
 
 Drag the named prefab from `Assets/Effects/Water/Variants` under the receiving effect owner. Each variant binds its matching recipe. The gallery and scene-water variants play when enabled. The needle and curtain start on their authored events. For a custom combination, duplicate an asset from `Presets` and assign it to **Recipe** on a variant or on `WaterFluidMixer.prefab`. All child sources are editable. The installer validates the bundled hashes, preserves existing content and reuses an identical installation. One project can have many instances and recipe assets from one installed template. The game owns the renderer settings and any adapted assets.
@@ -64,7 +64,7 @@ The solver advances 384 XYZ parcels at 90 Hz. Its shallow field spans six metres
 Use [the water composer](../scripts/compose_water.py) after installing the template. A parcel profile creates a game-owned recipe and a bound prefab with stable identities. The [channel profiles](channel-water.md#author-another-water-body) create variants with their bed and boundary overrides. Keep the effect name with its brief and seed so a fresh receiver can generate it again.
 
 ```sh
-python3 -B scripts/compose_water.py --project "/path/to/MyGame" --template Assets/Effects/Water --destination Assets/GameWater --name RainOnPool --profile rain --count 70 --span 4.2
+python3 -B "<skill>/scripts/compose_water.py" --project "/path/to/MyGame" --template Assets/Effects/Water --destination Assets/GameWater --name RainOnPool --profile rain --count 70 --span 4.2
 ```
 
 The gallery's [five-metre side-view cloudburst](wide-cloudburst.md) uses 160 drops and a 0.035 s exposure. Its fixed camera shows the whole fall and the receiving waterline. Use the named setup and same-clock impact control when revising that shot.
@@ -107,20 +107,20 @@ Use a detailed receiving backdrop to check refraction and local colour reversal 
 
 Use the installed `RockImpact` prefab when checking repeated water hits. The enabled controller keeps its solver between casts. When a cast reaches `Recycled`, it can start another one. Disabling the owner releases the solver resources. Give overlapping effects independent state while both are active.
 
-Run the [water replay](../scripts/replay_fluids.py) from the installed Effects Skill with the same Editor and task Cache used for the other water cases.
+Run the [water replay](../scripts/replay_fluids.py) from the tagged workspace with the same Editor and task Cache used for the other water cases.
 
 ```text
-python3 -B scripts/replay_fluids.py --editor "<Unity 6000.6.7f1 Editor>" --case reuse --work "<task-run>/water-reuse"
+python3 -B "<skill>/scripts/replay_fluids.py" --editor "<Unity 6000.6.7f1 Editor>" --case reuse --work "<task-run>/water-reuse"
 ```
 
 Read `reuse` in `FluidVerification.json`. Four seeded casts run on an enabled controller. A control disables and re-enables its GameObject between casts. The replay counts distinct solver instances, particle buffers and film textures, compares the parcel and wave data at the same instant, and checks idle solver steps and final release. A separate overlapping cast tests whether retiring a peer disturbs the survivor. A device frame-time claim needs a Player capture under the game's actual cast frequency and peak overlap.
 
 ## Reproduce twice from the installed Skill
 
-Run the [replay command](../scripts/replay_fluids.py) from this Skill with a new output directory under the current task Cache. It only sets up its own two blank receivers. It invokes the registered Python launcher selected with `--launcher` (Unity Code by default) in graphics-enabled batch mode and installs the same template at two different Assets paths. Both receivers use procedural lighting and their own 2D colour capture. Use `--case all` for the gallery, both applications, four channel variants and three airborne inlets, or select `--case curtain` or `--case waterfall` to replay one application. Python's standard library suffices for the tests. Add Pillow for the optional GIF and install ffmpeg on PATH for the 30 fps MP4.
+Run the [replay command](../scripts/replay_fluids.py) from the tagged workspace with a new output directory inside it. It only sets up its own two blank receivers. It invokes the registered Python launcher selected with `--launcher` (Unity Code by default) in graphics-enabled batch mode and installs the same template at two different Assets paths. Both receivers use procedural lighting and their own 2D colour capture. Use `--case all` for the gallery, both applications, four channel variants and three airborne inlets, or select `--case curtain` or `--case waterfall` to replay one application. Python's standard library suffices for the tests. Add Pillow for the optional GIF and install ffmpeg on PATH for the 30 fps MP4.
 
 ```sh
-python3 -B scripts/replay_fluids.py --editor "/path/to/Unity.app" --work "/path/to/task/Cache/temp-run/fluids" --case all --preview --video
+python3 -B "<skill>/scripts/replay_fluids.py" --editor "/path/to/Unity.app" --work "/path/to/task/Cache/temp-run/fluids" --case all --preview --video
 ```
 
 With `--video`, open `Subjects/<capture name>.mp4` for an individual case in its original framing and at its recorded 30 fps. The `subjectVideos` field in `FluidVerification.json` maps each verified capture to its film. A complete run exports 16 individually playable films.

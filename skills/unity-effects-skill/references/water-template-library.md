@@ -17,14 +17,14 @@ The [template command](../scripts/water_templates.py) addresses each of the 37 p
 
 ## Author the original or the refined rain
 
-Run from the installed Effects Skill. Use `py -3 -B` on Windows. Install the solver once in the receiving Unity project. Keep the installed material, graph, renderer and compute dependencies together. [Receiving project prerequisites](fluid-mixer.md#install-into-a-receiving-game)
+Run from the [tagged Cache workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Use `py -3 -B` on Windows. Install the solver once in the receiving Unity project. Keep the installed material, graph, renderer and compute dependencies together. Use the absolute installed Effects Skill path for `<skill>`. [Receiving project prerequisites](fluid-mixer.md#install-into-a-receiving-game)
 
 ```sh
-python3 -B scripts/water_templates.py list
-python3 -B scripts/water_templates.py show WideCloudburst
-python3 -B scripts/fluid_mixer.py --project "<Game>" --destination Assets/Effects/Water
-python3 -B scripts/water_templates.py author WideCloudburst --project "<Game>" --template Assets/Effects/Water --name QuarryRain
-python3 -B scripts/water_templates.py author WideCloudburst --project "<Game>" --template Assets/Effects/Water --name QuarryRainRefined --edition refined
+python3 -B "<skill>/scripts/water_templates.py" list
+python3 -B "<skill>/scripts/water_templates.py" show WideCloudburst
+python3 -B "<skill>/scripts/fluid_mixer.py" --project "<Game>" --destination Assets/Effects/Water
+python3 -B "<skill>/scripts/water_templates.py" author WideCloudburst --project "<Game>" --template Assets/Effects/Water --name QuarryRain
+python3 -B "<skill>/scripts/water_templates.py" author WideCloudburst --project "<Game>" --template Assets/Effects/Water --name QuarryRainRefined --edition refined
 ```
 
 The first named prefab is `Assets/GameWater/QuarryRain/QuarryRain.prefab`, with its own recipe beside it. It emits 160 drops across five metres, with the gallery's gravity, launch velocity and feed duration. The original uses zero rain exposure. The refined edition uses the same source schedule with the dedicated side-view drop and contact rendering. [Rain controls and measured impact times](wide-cloudburst.md)
@@ -38,7 +38,7 @@ The first named prefab is `Assets/GameWater/QuarryRain/QuarryRain.prefab`, with 
 3. Reproduce the native shot in two empty receivers using the family printed by `show`. Pass `--asset-prefix Game` to make the native fixture load newly authored, game-named prefabs in both receivers. It checks every loaded actor path, including all three parts of `GameCurtain`. The reference runner supplies the original camera, scenery, hit fixtures, per-instance material settings and controls. For the complete library use `--case all --library-only`. This produces all 37 full-rate subject films, the selector and the matrix reel, and runs the physical and camera checks. The rain-specific probe also records a frame-aligned zero-wave comparison. [Physical checks](water-scenario-matrix.md) · [Rain probe](wide-cloudburst.md#author-and-replay)
 
 ```sh
-python3 -B scripts/replay_fluids.py --case limits --edition original --asset-prefix Game --preview --video --editor "<Unity 6000.6.7f1>" --launcher "<registered Unity CLI Python script>" --work "<project>/Cache/temp-<task>/original-limits"
+python3 -B "<skill>/scripts/replay_fluids.py" --case limits --edition original --asset-prefix Game --preview --video --editor "<Unity 6000.6.7f1>" --launcher "<registered Unity CLI Python script>" --work "<project>/Cache/temp-<task>/original-limits"
 ```
 
 4. To verify an adaptation, play the emitted prefab or actor bundle in its intended game scene, record the target camera, and repeat with one physical input disabled. Check rain at impact time against the GPU surface-height sample; check wards against the same launch with the obstacle displaced; check channels against the stationary driver. Compare the result with the original before accepting new parameters. [Original recipe controls](water-recipes-2d.md#select-a-template-and-control) · [Spell controls](spell-water.md) · [Overhead controls](topdown-water.md)

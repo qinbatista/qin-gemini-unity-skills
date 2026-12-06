@@ -11,6 +11,7 @@ import subprocess
 import sys
 
 from hidden_process import hidden_process_options
+from unity_task_workspace import native_temp_environment
 
 
 def self_update(executable, arguments, environment, timeout):
@@ -68,6 +69,8 @@ def main(arguments):
     except (OSError, RuntimeError, ValueError, sqlite3.Error, subprocess.SubprocessError) as error:
         print(f"Unity CLI update check failed. {error}", file=sys.stderr)
 
+    if (arguments and arguments[0] in {"run", "test", "build"}) or arguments[:2] in (["projects", "create"], ["p", "create"]):
+        environment.update(native_temp_environment(environment))
     return subprocess.run([executable, *arguments], env=environment, **hidden_process_options()).returncode
 
 

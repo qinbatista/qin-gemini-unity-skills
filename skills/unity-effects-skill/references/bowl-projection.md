@@ -26,10 +26,10 @@ The adapter draws one transparent quad. Wet fragments take two samples from the 
 
 Capture the dry bowl, the driven water and a zero-acceleration tank at the same tick, with the vessel following the same motion. Check the lossless camera images before compression. Outside the inner rim, allow only a declared rasterization margin. Inside it, compare both sides through acceleration and reversal, confirm a visible moving wet edge and preserve recognizable submerged detail. Record the associated solver field so changing the camera projection cannot conceal a broken driver. Use the [optional native probe](../scripts/replay_bowl_projection.py) with a new task Cache directory. Keep the independently verified [37-subject water matrix](water-scenario-matrix.md) for simulation coverage.
 
-Run from the installed Effects Skill with Python, NumPy, Pillow 10.1 or later, FFmpeg, ffprobe and the receiving project's registered Unity launcher. Use `py -3 -B` on Windows.
+Run in the [tagged Cache workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations) with Python, NumPy, Pillow 10.1 or later, FFmpeg, ffprobe and the receiving project's registered Unity launcher. Use `py -3 -B` on Windows. Use the absolute installed Effects Skill path for `<skill>`.
 
 ```sh
-python3 -B scripts/replay_bowl_projection.py --editor "/path/to/Unity" --launcher "/path/to/registered/unity_cli_daily.py" --work "/path/to/Game/Cache/temp-run/bowl"
+python3 -B "<skill>/scripts/replay_bowl_projection.py" --editor "/path/to/Unity" --launcher "/path/to/registered/unity_cli_daily.py" --work "/path/to/Game/Cache/temp-run/bowl"
 ```
 
 Open `BowlProjection.mp4` for the dry, driven and zero-acceleration cameras. Inspect `BowlProjectionVerification.json` for the exterior pixel count, signed difference between the two wet edges, material and shader hashes, and the measurements of the submerged landmarks. A closed core receiver on APFS can be supplied with `--warm-receiver` to reuse its completed Unity import.

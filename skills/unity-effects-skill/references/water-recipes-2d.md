@@ -4,17 +4,17 @@ For dam releases, reservoir exchange, top-down wakes, interactive casts and inpu
 
 ## Install and author a named effect
 
-Work from the installed `unity-effects-skill` directory. Use the receiving project's registered Unity launcher and the [solver and renderer prerequisites](fluid-mixer.md#install-into-a-receiving-game). The commands below use `python3` on macOS and Linux. Use `py -3` on Windows.
+Work in the [tagged Cache workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Use the receiving project's registered Unity launcher and the [solver and renderer prerequisites](fluid-mixer.md#install-into-a-receiving-game). The commands below use `python3` on macOS and Linux. Use `py -3` on Windows.
 
 1. Install the [editable solver, graphs, materials, prefabs and recipes](../assets/fluid-mixer/WaterFluidMixer.prefab) in one project-relative Assets directory.
 2. Choose a row below. Use its installed prefab directly, or give an artist an independently editable prefab with the [composer](../scripts/compose_water.py). Each parcel prefab it authors has its own recipe asset. A channel prefab stores boundary and bed overrides.
 3. Place the ground, receiving pool, visible wall or target on the game's XY plane. Bind the source or contact to the game's event. Tune the physical input before editing the surface and spray. See [receiver camera and optics](fluid-mixer.md#bind-the-rendering-and-trigger).
-4. Replay at a fixed seed with one physical input changed. Save the corresponding state sample and film through the same camera. Use the installed native fixtures linked below, then repeat the affected case in the receiving game.
+4. Replay at a fixed seed with one physical input changed. Save the corresponding state sample and film through the same camera. Use the installed native fixtures linked below, then repeat the affected case in the receiving game. Use the absolute installed Effects Skill path for `<skill>`.
 
 ```sh
-python3 -B scripts/fluid_mixer.py --project "/path/to/Game" --destination Assets/Effects/Water
-python3 -B scripts/compose_water.py --project "/path/to/Game" --template Assets/Effects/Water --destination Assets/GameWater --name FountainAtSpring --profile fountain
-python3 -B scripts/replay_fluids.py --editor "/path/to/Unity" --work "/path/to/task/Cache/temp-run/fluid-review" --case all --preview --video
+python3 -B "<skill>/scripts/fluid_mixer.py" --project "/path/to/Game" --destination Assets/Effects/Water
+python3 -B "<skill>/scripts/compose_water.py" --project "/path/to/Game" --template Assets/Effects/Water --destination Assets/GameWater --name FountainAtSpring --profile fountain
+python3 -B "<skill>/scripts/replay_fluids.py" --editor "/path/to/Unity" --work "/path/to/task/Cache/temp-run/fluid-review" --case all --preview --video
 ```
 
 For a linked project add `--launcher "/path/to/registered/YoFaAssets/scripts/unity_cli_daily.py"` to the replay command. The default resolves the launcher in the installed pack. All scratch stays under the replay directory, including native IPC on long APFS paths.

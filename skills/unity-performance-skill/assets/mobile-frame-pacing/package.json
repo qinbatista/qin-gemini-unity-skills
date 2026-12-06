@@ -1,0 +1,10 @@
+{
+  "name": "com.qin.mobile-frame-pacing",
+  "version": "1.1.0",
+  "displayName": "Qin Mobile Frame Pacing",
+  "description": "Foreground device pressure monitoring, configurable FPS policy, and one frame rate owner for Unity mobile games.",
+  "unity": "2022.3",
+  "dependencies": {
+    "com.unity.modules.androidjni": "1.0.0"
+  }
+}

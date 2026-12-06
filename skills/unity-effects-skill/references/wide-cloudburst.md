@@ -21,17 +21,17 @@ In the [native verification](https://github.com/qinbatista/qin-unity-skills/blob
 
 ## Author and replay
 
-From the installed Effects Skill, install the template into a compatible URP game and author the side-view variant with the [composer](../scripts/compose_water.py). A clean earlier template supports `--upgrade`. For an existing game-owned rain recipe, keep its GUID and custom settings and set **Rain Exposure** in the Inspector after the template upgrade. The example's 0.035-second shutter controls visible streak length. Zero uses the original parcel presentation.
+From the [tagged Cache workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations), install the template into a compatible URP game and author the side-view variant with the [composer](../scripts/compose_water.py). A clean earlier template supports `--upgrade`. For an existing game-owned rain recipe, keep its GUID and custom settings and set **Rain Exposure** in the Inspector after the template upgrade. The example's 0.035-second shutter controls visible streak length. Zero uses the original parcel presentation. Use the absolute installed Effects Skill path for `<skill>`.
 
 ```text
-python3 -B scripts/fluid_mixer.py --project "<Game>" --destination Assets/QinFluidMixer --upgrade
-python3 -B scripts/compose_water.py --project "<Game>" --template Assets/QinFluidMixer --name WideCloudburst --profile rain --span 5 --count 160 --rain-exposure 0.035
+python3 -B "<skill>/scripts/fluid_mixer.py" --project "<Game>" --destination Assets/QinFluidMixer --upgrade
+python3 -B "<skill>/scripts/compose_water.py" --project "<Game>" --template Assets/QinFluidMixer --name WideCloudburst --profile rain --span 5 --count 160 --rain-exposure 0.035
 ```
 
 Run the [focused capture](../scripts/replay_cloudburst.py) in a new child of the current task Cache. Select the receiving project's registered Unity CLI and a graphics-enabled Unity 6000.6.7f1 Editor. Use `py -3 -B` on Windows.
 
 ```text
-python3 -B scripts/replay_cloudburst.py --work "<project>/Cache/temp-<run>/cloudburst" --editor "<Unity executable>" --launcher "<registered Unity CLI Python script>"
+python3 -B "<skill>/scripts/replay_cloudburst.py" --work "<project>/Cache/temp-<run>/cloudburst" --editor "<Unity executable>" --launcher "<registered Unity CLI Python script>"
 ```
 
 The three native takes use the same 960 × 540 camera and 30 fps clock. In `captures/WideCloudburst`, `normal` is the revised shot, `legacy` uses zero exposure and `no-waves` keeps the revised airborne rain with surface transfer disabled. Each take includes the runoff and the final cleared frame. For a full-size MP4, run the following command from the capture directory.

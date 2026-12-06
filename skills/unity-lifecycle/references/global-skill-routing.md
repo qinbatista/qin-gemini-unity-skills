@@ -12,11 +12,13 @@ Pick the result below, open its domain menu, then read the linked headings for t
 | --- | --- |
 | Explain how a Unity Skill, concept, code path or Editor workflow works and how to use it | [Unity Tech Explain](../../unity-tech-explain-skill/SKILL.md#write-the-answer) |
 | Implement, fix or review C#, gameplay ownership, Jobs, GC, SDKs or serialization | [Code](../../unity-code-skill/SKILL.md) |
+| Install Unity or add Windows, Android, iOS or other Build Support | [Install only required Unity packages](../../unity-code-skill/references/unity-cli.md#install-only-required-unity-packages) |
 | Connect a server, change a backend endpoint or apply server-sent gameplay values | [Choose the owner for server data](../../unity-code-skill/references/so-data-controller.md#choose-the-owner-for-server-data) |
 | Design ScriptableObject data, share values across Controllers or evolve a save schema | [SO contracts and old-format replay](../../unity-code-skill/references/scriptableobject-data-contracts.md#design-and-review-a-data-owner) |
 | Read or assign a property on an SO in one of five storage modes | [SODataController template and adapters](../../unity-code-skill/references/so-data-controller.md#choose-one-mode-per-domain) · [Run the pickup walkthrough](../../unity-code-skill/references/so-data-controller.md#run-the-pickup-walkthrough) |
 | Repeated whole-file writes or uploads after small gameplay edits | [Dirty LocalFile checkpoints, backup notifications and measured I/O](../../unity-code-skill/references/so-data-controller.md#batch-whole-file-saves) |
 | Back up an offline-first save to an optional cloud provider | [Choose the data owner](../../unity-code-skill/references/so-data-controller.md#choose-the-owner-for-server-data), then follow [local-first cloud saves](../../unity-code-skill/references/local-first-cloud-saves.md#implement-a-local-first-save) for that save's backup. |
+| List assets actually shipped in an APK, Android App Bundle or IPA, inspect Addressables, or compare package size | [Game Assets List](../../unity-game-assets-list-skill/SKILL.md) |
 | Place or move assets, or inspect, import or compress an image, including 2D Sprites, 3D textures and UI art | [Assets](../../unity-assets-skill/SKILL.md) |
 | Right-size a world sprite at 1,000 PPU, extend terrain or a tree trunk, or resize a button or panel from one backing | [World sprites](../../unity-assets-skill/SKILL.md#choose-an-operation) · [UI artwork](../../unity-ui-skill/SKILL.md#choose-an-operation) · [Replay the image examples](../../unity-performance-skill/references/performance-cases.md#replay-the-image-optimization-examples) |
 | Build or repair a UI Toolkit screen, use the common screen record, or reflow a portrait game into landscape | [Unity UI](../../unity-ui-skill/SKILL.md) for layout, artwork, localization and input |
@@ -27,14 +29,17 @@ Pick the result below, open its domain menu, then read the linked headings for t
 | Create a 2D Sprite Lit shader or a 3D mesh shader | [Effects shader operations](../../unity-effects-skill/SKILL.md#choose-an-operation) |
 | Change particles, VFX Graph, Shader Graph, material lighting, emission, overdraw or motion inside an effect | [Effects](../../unity-effects-skill/SKILL.md) |
 | Reproduce a fault, choose a runner, profile a frame or verify runtime behavior | [Testing](../../unity-testing-skill/SKILL.md) |
+| Create a mobile game with frame pacing by default, restore a mobile receiver, or choose FPS tiers from thermal, memory, power or frame timing | [Mobile frame pacing](../../unity-performance-skill/SKILL.md#integrate-mobile-frame-pacing) |
 | Choose a simulation or physics model, remove recurring work, reuse effects, or manage asset lifetimes | [Performance](../../unity-performance-skill/SKILL.md) |
 | Diagnose CPU, GC, GPU time, texture size or an unexplained frame spike | [Optimization by cost](#optimize-by-cost) |
 | Build a Player for testing, or verify a package already produced | [Build](../../unity-testing-skill/SKILL.md#test-packaging) or [inspect an existing package](../../unity-testing-skill/SKILL.md#existing-test-package) |
 | Configure scene lighting, a 2D or 3D system, Player Settings or release distribution | [Project settings and release](#project-settings-and-release) |
 
-Add a second domain for an actual dependency, change or proof. Audit any Unity image touched through Assets. Route any Unity CLI folder creation, isolated project copy, frame capture, or test video recording through [Unity CLI and recording output locations](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations) (`Cache/temp-<task>/` by default unless another destination is explicitly declared; never create ad-hoc `Delivery/` or `Deliver/` folders). A lookup ends at the rule. A change includes prerequisites and verification at the real consumer. Follow the headings or pass a menu fragment such as `"#optimize-by-cost"` to the [section reader](#read-one-section).
+Add a second domain for an actual dependency, change or proof. Audit any Unity image touched through Assets. Launch CLI, tests and capture tools from a [tagged project Cache workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). [Remove task-owned files and review earlier runs](../../unity-code-skill/references/unity-cli.md#close-a-unity-task-and-recover-interrupted-runs) when finishing or recovering work. A lookup ends at the rule. A change includes prerequisites and verification at the real consumer. Follow the headings or pass a menu fragment such as `"#optimize-by-cost"` to the [section reader](#read-one-section).
 
 ## Optimize by cost
+
+During feature implementation and whole-game audits, follow the [mobile content review](../../unity-performance-skill/SKILL.md#review-every-unity-task) for projected resolution, scene residency, reuse, atlas batching and device measurements.
 
 Use [Unity Performance](../../unity-performance-skill/SKILL.md#choose-an-operation) for runtime code and architecture decisions. Pick the measured symptom. For a change bind the workload, target and acceptance metric, then replay under the same conditions.
 

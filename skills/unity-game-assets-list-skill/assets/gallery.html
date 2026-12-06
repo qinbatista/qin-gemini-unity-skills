@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Game Assets List</title>
+  <style>/*__GALLERY_CSS__*/</style>
+</head>
+<body>
+  <header class="summary">
+    <div class="identity"><h1 id="title"></h1><span id="build"></span></div>
+    <div class="summary-actions">
+      <button id="package-info" class="package-size" type="button" aria-haspopup="dialog"><span id="package-label"></span> <strong id="package-size"></strong></button>
+      <select id="size-mode"></select>
+      <div class="category-picker">
+        <button id="category" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="category-list"></button>
+        <div id="category-list" role="listbox" hidden></div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <p id="coverage" class="notice" hidden></p>
+    <div class="grid" id="asset-grid"></div><p id="no-assets" class="notice" hidden></p>
+    <div class="load-edge" id="media-edge" aria-hidden="true" hidden></div>
+  </main>
+
+  <dialog id="package-dialog" aria-labelledby="package-heading">
+    <div class="dialog-head"><h2 id="package-heading"></h2><button class="close" type="button">×</button></div>
+    <div id="package-body" class="dialog-body"></div>
+  </dialog>
+  <dialog id="browser-dialog" class="browser-dialog" aria-labelledby="browser-title">
+    <div class="dialog-head"><h2 id="browser-title"></h2><button class="close" type="button">×</button></div>
+    <div class="browser-tools">
+      <input type="search" id="query" autocomplete="off">
+      <label id="review-filter"><input type="checkbox" id="reviewed"><span id="reviewed-label"></span></label>
+    </div>
+    <div class="scroll-results" id="results">
+      <div id="grid" class="grid"></div><p id="empty" hidden></p>
+      <div class="load-edge" id="results-edge" aria-hidden="true" hidden></div>
+    </div>
+  </dialog>
+  <dialog id="details" aria-labelledby="detail-name">
+    <div class="dialog-head"><h2 id="detail-name"></h2><button class="close" type="button">×</button></div>
+    <div id="detail-body" class="dialog-body"></div>
+  </dialog>
+  <script type="application/json" id="data">__INVENTORY_JSON__</script>
+  <script type="application/json" id="view">__GALLERY_VIEW__</script>
+  <script>/*__GALLERY_JS__*/</script>
+</body>
+</html>

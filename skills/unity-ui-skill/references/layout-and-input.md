@@ -29,7 +29,7 @@ Use the receiving game's production scenes, navigation and native runner. The [s
 
 ### Run and rerun
 
-For a whole-game run, preflight before opening Unity. From a POSIX shell, set `RUN` to the receiving game's allocated run directory. In PowerShell, use `py -3 -B` and set the corresponding paths.
+For a whole-game run, preflight before opening Unity. Start the shell in the [tagged Cache workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations) and set `RUN` to that absolute directory. In PowerShell, use `py -3 -B` and set the corresponding paths.
 
 ```sh
 VERIFY="$HOME/.agents/skills/qin-unity-skills/unity-ui-skill/scripts/verify_surface_matrix.py"

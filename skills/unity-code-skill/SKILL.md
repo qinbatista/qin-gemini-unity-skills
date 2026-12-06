@@ -13,6 +13,8 @@ Treat the Skill's methods as adaptable defaults. Use the approach that best fits
 
 For a mixed or unfamiliar Unity task open the [pack task menu](references/global-skill-routing.md#choose-by-task) first. For C# read the selected headings by link or [section reader](scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
 
+Use the [mobile game setup](references/global-skill-routing.md#choose-by-task) to create a new iOS or Android game with frame pacing enabled, or to check and install it during existing mobile game runtime work.
+
 For linked gameplay use `explain game-code-logic`, or `explain yofa-plugin` for the provider integration. Bind the owning type, callers and supported C# version. For ordinary C# outside Unity use the style and checker with the project's own runtime.
 
 ## Choose an operation
@@ -20,9 +22,10 @@ For linked gameplay use `explain game-code-logic`, or `explain yofa-plugin` for 
 | Operation | Read for this task |
 | --- | --- |
 | Fix or extend this Skill pack, including findings from a local test | [Submit a Skill change](references/contributing.md#submit-a-skill-change). |
+| Install Unity or add Build Support for a platform | [Install only required Unity packages](references/unity-cli.md#install-only-required-unity-packages). |
 | Plan folders or an existing game's feature | [Existing-game architecture](references/unity-cli.md#existing-game-architecture), then [Controller, Manager and data ownership](references/unity-game-code-structure-design.md#ownership) for a code design. |
-| Create a Unity CLI test folder, isolated project copy, screenshot, or gameplay/effect recording | [Unity CLI and recording output locations](references/unity-cli.md#unity-cli-and-recording-output-locations). Default to `<project>/Cache/temp-<task>/` unless another destination is explicitly declared; never invent `Delivery/` or `Deliver/` video folders. |
-| Design or audit ScriptableObject fields, shared state, keyed records or local and online schema changes | Follow the [ten data ownership and compatibility checks](references/scriptableobject-data-contracts.md#design-and-review-a-data-owner) and the [spell and wallet examples](references/scriptableobject-data-contracts.md#spell-catalog-and-player-wallet). |
+| Run Unity CLI, stage test-only assets, or capture a replay | [Launch from a tagged project Cache workspace](references/unity-cli.md#unity-cli-and-recording-output-locations). [Verify cleanup and review interrupted runs](references/unity-cli.md#close-a-unity-task-and-recover-interrupted-runs). |
+| Design or audit ScriptableObject fields, shared state, keyed records or local and online schema changes | Follow the [ten data ownership and compatibility checks](references/scriptableobject-data-contracts.md#design-and-review-a-data-owner) and the [spell and wallet examples](references/scriptableobject-data-contracts.md#spell-catalog-and-player-wallet). For production asset registries, use the [enum-keyed Addressables format](references/scriptableobject-data-contracts.md#enum-keyed-addressables-catalogs). |
 | Connect or replace a server, change an endpoint, or handle a server data update | [Find the owner of the value](references/so-data-controller.md#choose-the-owner-for-server-data). Extend the game's existing owner, or use SODataController when the data has no owner. |
 | Route an SO property to storage, batch large JSON saves or replicate match state | Choose a [storage mode](references/so-data-controller.md#choose-one-mode-per-domain), [audit costs across all six modes](references/so-data-controller.md#audit-storage-cost-by-mode), review [whole-file checkpoints](references/so-data-controller.md#batch-whole-file-saves), or [run the pickup walkthrough](references/so-data-controller.md#run-the-pickup-walkthrough). |
 | Define a scene Singleton or maintain a legacy ScriptableObject save | Use the [Singleton definition and Manager example](references/unity-game-code-structure-design.md#singleton-managers) and the [local save base and data example](references/unity-lifecycle-and-serialization.md#scriptableobject-local-files). Both include portable C# source. |
