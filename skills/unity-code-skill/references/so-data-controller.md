@@ -14,6 +14,22 @@ For example, a new server balance message belongs in the existing wallet's recei
 
 For a new match score with no data owner, the server writes the score SO and a client reads its subscribed copy. Verify a persistent update by reopening the same account and slot. Verify a pushed update at a remote consumer and check that receiving it produces no second gameplay write.
 
+## UI-direct SO interaction, local persistence and server rollback
+
+Regardless of storage mode (`None`, `LocalFile`, `DirectAccess`, `DirectAccessOnline`, `LocalFileOnline`, `RealtimeOnline`), **game UI interacts directly with the ScriptableObject and never waits for server receipts**.
+
+1. **Direct UI-to-SO boundary**: UI reads display values directly from the shared runtime SO and calls its local mutation/command methods directly. Never block UI controls, navigation, or animations awaiting a backend HTTP response on routine mutations or exchanges.
+2. **Mandatory local persistence for every server-interacting SO**: Every SO that communicates with a server MUST maintain an encrypted local persisted copy under its account/environment/slot scope. On first startup (or account bind), the SO loads its local copy immediately so UI renders without stalling, aligns all fields with the remote server once, and saves the aligned authoritative SO copy locally.
+3. **Optimistic local settlement, recorded mutation journal and full rollback**: All in-game data additions, deductions, exchanges and purchases execute directly against the local SO just like a local database:
+   - Validate locally, settle immediately in memory and local persistence, and fire `DataChanged`/`Changed` so UI flows run smoothly with zero stall.
+   - Record every settled mutation/transaction (operation ID, resource/field deltas and pre-change rollback baseline) in the SO's local pending journal.
+   - Immediately trigger background sync to the server.
+   - **Sync succeeded**: Confirm and retire the journal entry, reconcile the local SO to the server's authoritative final settled data, and save locally.
+   - **Sync failed**: Roll back **every value change** from that failed sync to the pre-change authoritative baseline, persist the reverted state locally, and notify UI (`DataChanged`/`StorageFailed`/`Changed`) so every counter and item reverts truthfully.
+4. **Server-authoritative coin and purchase exchanges in Unity Cloud Code**: Implement all coin/cash purchase and exchange rules inside Unity Cloud Code on the server. The client submits **one single idempotent request** (`operationId` + request parameters); the server executes the complete settlement remotely under atomic compare-and-swap and returns the real, authoritative current final settled data.
+
+See the [Gold Panner SO case study](so-gold-panner-case.md) for the complete production implementation (`PlayerData.asset`, `PlayerTransactions.asset`, `GoldRushWallet` Cloud Code, HUD and shop bindings).
+
 ## Choose one mode per domain
 
 For a new domain using the template, inherit `SODataController` and choose one mode for the whole SO in the Inspector or its `RequiredMode` override. Keep wallet, outfit and match state in separate assets. A regular ScriptableObject can still be used independently.
@@ -23,7 +39,7 @@ For a new domain using the template, inherit `SODataController` and choose one m
 | None (default) | Changes the shared runtime instance in memory. | [Memory](../assets/script/SODataController/Modes/SONoneMode.cs) |
 | LocalFile | Changes memory immediately. The shared five-minute checkpoint writes one encrypted snapshot per dirty domain. | [Snapshot](../assets/script/SODataController/Modes/SOLocalFileMode.cs) |
 | DirectAccess | Changes memory and queues the latest value of the changed key for an encrypted native commit. `FlushAsync` confirms durability. | [Offline keys](../assets/script/SODataController/Modes/SODirectAccessMode.cs) |
-| DirectAccessOnline | Changes the local view and queues a conditional write for this field on the signed-in account. | [Cloud mode](../assets/script/SODataController/Modes/SODirectAccessOnlineMode.cs) |
+| DirectAccessOnline | Changes local memory immediately, persists an encrypted local copy and pending mutation record, and immediately syncs to the signed-in account. Confirms authoritative server data on success and rolls back all unconfirmed value changes on failure. | [Cloud mode](../assets/script/SODataController/Modes/SODirectAccessOnlineMode.cs) |
 | RealtimeOnline | Coalesces pending state, publishes an authorized field change and applies ordered remote updates to the local backing field. | [Live mode](../assets/script/SODataController/Modes/SORealtimeOnlineMode.cs) |
 | LocalFileOnline | Uses the shared snapshot checkpoint, then uploads the acknowledged local JSON file through the selected file provider. | [File backup mode](../assets/script/SODataController/Modes/SOLocalFileOnlineMode.cs) |
 
@@ -45,7 +61,7 @@ public sealed class SOPickupData : SODataController
 }
 ```
 
-Ordinary gameplay uses `pickupData.value = 5;` and `int current = pickupData.value;`. The default offline slot begins loading in the background on first access. Getters continue reading the current backing fields during initialization, and an absolute assignment made during a read is preserved. Online values can be staged before their channel is bound. Bind the signed-in slot or spawned match once in the lifecycle owner, then share the same SO with gameplay. `Initialization` and `IsReady` expose readiness. Await the first `OpenAsync` in the bootstrap before commands that compute a delta from a persisted balance; its `await` leaves the Unity thread available. Existing wallet transaction and server-grant logic remains with its current owner.
+Ordinary gameplay and UI use `pickupData.value = 5;` and `int current = pickupData.value;` directly on the SO without awaiting server receipts. Offline slots load in the background on first access, and persistent online modes (`DirectAccessOnline` and `LocalFileOnline`) maintain an encrypted local copy on disk that hydrates immediately before startup remote alignment overwrites it with authoritative server state and persists the aligned copy. If an online sync fails, `DirectAccessOnline` rolls back all unconfirmed value changes to the last confirmed baseline, persists the reverted state locally and emits `DataChanged` and `StorageFailed`. Bind the signed-in slot or spawned match once in the lifecycle owner, then share the same SO with gameplay and UI. `Initialization` and `IsReady` expose readiness. All coin/cash purchase exchanges execute remotely in Unity Cloud Code via one single idempotent request that returns the authoritative final settled snapshot.
 
 File reads, encryption, snapshot reconstruction and native commits run on workers. SDK calls use asynchronous requests. The mode retains the latest unsent state per field, allowing one in-flight write and one newer value. A late acknowledgement cannot overwrite that newer assignment. Initial scalar and string decoding also runs on workers before the backing field is applied on the Unity thread. Authored-default capture and mutable collection snapshot capture still consume CPU on the Unity thread. Keep large mutable domains divided by their actual update boundaries.
 
@@ -78,7 +94,7 @@ Run the matched storage cases in macOS Unity 6000.6.7f1 and replay on the target
 | None | Uses one shared memory instance and skips equal assignments. | Capture authored defaults once per open and avoid unnecessary clones. |
 | LocalFile | Batches changed fields and rebuilds their JSON snapshot on a worker. | Whole-file byte count and worker memory still scale with snapshot size. Focus loss schedules dirty domains concurrently. |
 | DirectAccess | Enqueues the latest key state and commits its encrypted record on a worker. | Distinguish immediate memory updates from disk acknowledgements. Separate keys are independent transactions. |
-| DirectAccessOnline | Loads up to four fields concurrently and coalesces unsent states per field. | Bound in-flight SDK mutations, preserve write locks and retain domain-owned transaction receipts. |
+| DirectAccessOnline | Hydrates encrypted local cache, aligns all fields with remote on startup, records mutations locally, syncs immediately and rolls back on sync failure. | Bound in-flight SDK mutations, preserve write locks, verify local persistence and full rollback on failure, and keep purchase exchanges server-authoritative in Cloud Code. |
 | RealtimeOnline | Coalesces replaceable field states before sending and applies live server updates. | Verify authority, one subscription per field, main-thread transport calls and unsubscribe. |
 | LocalFileOnline | Uploads the exact logical JSON from a successful local checkpoint. | Keep one upload active per domain, retain its latest pending file, query revisions before downloading, and retry failed backups from the retained local file. |
 

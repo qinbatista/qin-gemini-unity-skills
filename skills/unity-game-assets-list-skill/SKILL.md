@@ -44,6 +44,8 @@ The audit flags a tested lossless texture opportunity when its decoded pixels ma
 
 ## Refresh a gallery
 
+The YoFaAssets embed uses the host workspace palette through `data-workspace-appearance` and its `--glass-*` tokens. Keep the hosted background transparent, align the summary controls with the host toolbar, and verify the embedded report and its narrow layout. Standalone reports retain their own palette and remain usable offline.
+
 Run the [standalone renderer](scripts/gallery.py) against an existing `inventory.json` to update its adjacent webpage and `game-assets.json`. Supply `--display-title` for a localized game name. Standard Python suffices. For an older inventory, rescan the release with its matching project revision and publisher receipt to recover stream offsets, serialized file lengths, source sizes, compiled stylesheet bindings, layer manifests and controller links. Missing measurement evidence stays unitemized.
 
 ~~~text

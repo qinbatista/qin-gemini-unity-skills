@@ -4,6 +4,10 @@
   --muted: #bcc8d8;
   --line: rgb(184 202 226 / 18%);
   --accent: #a5d5fc;
+  --control: #1b2736;
+  --tile: rgb(11 16 30 / 40%);
+  --panel: #192330;
+  --hover: #2c3d50;
   --card-min: 68px;
   --gutter: clamp(5px, .7vw, 12px);
   font:
@@ -37,6 +41,21 @@ body {
     linear-gradient(115deg, #152635, #1c182c 80%, #2b192a);
   background-attachment: fixed;
 }
+html[data-workspace-appearance] {
+  --ink: var(--glass-text, #e9eef7);
+  --muted: var(--glass-muted, #aebbd0);
+  --line: var(--glass-border, rgba(210, 225, 245, .17));
+  --accent: var(--glass-info, #9dcfff);
+  --control: var(--glass-surface, rgba(19, 23, 31, .7));
+  --tile: var(--glass-surface-soft, rgba(255, 255, 255, .055));
+  --panel: var(--glass-surface-strong, rgba(13, 17, 24, .88));
+  --hover: var(--glass-hover, rgba(75, 88, 111, .55));
+}
+html[data-workspace-appearance="light"] { color-scheme: light; }
+html[data-workspace-appearance], html[data-workspace-appearance] body { background: transparent; }
+html[data-workspace-appearance] .summary { min-height: 48px; }
+html[data-workspace-appearance] #size-mode,
+html[data-workspace-appearance] #category { min-height: 36px; border-radius: 8px; }
 button,
 input,
 select,
@@ -136,7 +155,7 @@ h1 {
   border: 1px solid var(--line);
   border-radius: 5px;
   color: var(--ink);
-  background: #1b2736;
+  background: var(--control);
   font-size: 12px;
   cursor: pointer;
 }
@@ -161,7 +180,7 @@ h1 {
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: 3px 8px;
-  background: #1b2736;
+  background: var(--control);
 }
 #category::after {
   content: "";
@@ -188,7 +207,7 @@ h1 {
   padding: 3px;
   border: 1px solid #4a5c71;
   border-radius: 6px;
-  background: #1b2736;
+  background: var(--panel);
   box-shadow: 0 5px 18px rgb(0 0 0 / 32%);
 }
 .category-option {
@@ -224,7 +243,7 @@ h1 {
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: rgb(11 16 30 / 40%);
+  background: var(--tile);
 }
 main {
   flex: 1;
@@ -250,7 +269,7 @@ main {
   padding: 1px;
   border: 1px solid rgb(178 198 228 / 14%);
   border-radius: 4px;
-  background: rgb(10 16 29 / 41%);
+  background: var(--tile);
   text-align: center;
 }
 .card:focus-visible {
@@ -314,7 +333,7 @@ main {
 }
 .notice {
   padding-block: 12px;
-  color: #ffdc96;
+  color: var(--glass-warning, #ffdc96);
 }
 dialog {
   color: var(--ink);
@@ -322,7 +341,7 @@ dialog {
   max-height: 88vh;
   max-height: 88dvh;
   padding: 0;
-  background: #192330;
+  background: var(--panel);
   border: 1px solid #4a5869;
   border-radius: 13px;
   box-shadow: 0 16px 60px rgb(0 0 0 / 40%);
@@ -330,7 +349,7 @@ dialog {
   overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: rgb(5 9 18 / 72%);
+  background: var(--glass-backdrop, rgb(5 9 18 / 72%));
 }
 .dialog-head,
 .browser-tools {
@@ -361,7 +380,7 @@ dialog::backdrop {
   max-height: 270px;
   display: block;
   object-fit: contain;
-  background: #101722;
+  background: var(--panel);
   border-radius: 7px;
 }
 dl {
@@ -445,7 +464,7 @@ audio {
   border: 1px solid var(--line);
   border-radius: 6px;
   color: var(--ink);
-  background: #101823;
+  background: var(--panel);
 }
 #review-filter {
   display: flex;
@@ -470,7 +489,7 @@ audio {
   .package-size:hover,
   .close:hover {
     color: var(--ink);
-    background: #2c3d50;
+    background: var(--hover);
   }
   .package-row:hover {
     text-decoration: underline;
