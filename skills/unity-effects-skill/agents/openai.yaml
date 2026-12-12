@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity Effects"
+  short_description: "Create particle effects, shaders and simulated water"
+  default_prompt: "Use $unity-effects-skill to design rain that makes a splash when each drop hits the water."

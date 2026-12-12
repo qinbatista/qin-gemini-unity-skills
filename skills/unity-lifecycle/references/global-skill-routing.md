@@ -18,9 +18,10 @@ Pick the result below, open its domain menu, then read the linked headings for t
 | Read or assign a property on an SO, enforce UI-direct SO interaction with local persistence and rollback, or review the Gold Panner case study | [UI-direct SO rules and rollback](../../unity-code-skill/references/so-data-controller.md#ui-direct-so-interaction-local-persistence-and-server-rollback) · [SODataController modes](../../unity-code-skill/references/so-data-controller.md#choose-one-mode-per-domain) · [Gold Panner case study](../../unity-code-skill/references/so-gold-panner-case.md) · [Run the pickup walkthrough](../../unity-code-skill/references/so-data-controller.md#run-the-pickup-walkthrough) |
 | Repeated whole-file writes or uploads after small gameplay edits | [Dirty LocalFile checkpoints, backup notifications and measured I/O](../../unity-code-skill/references/so-data-controller.md#batch-whole-file-saves) |
 | Back up an offline-first save to an optional cloud provider | [Choose the data owner](../../unity-code-skill/references/so-data-controller.md#choose-the-owner-for-server-data), then follow [local-first cloud saves](../../unity-code-skill/references/local-first-cloud-saves.md#implement-a-local-first-save) for that save's backup. |
-| List assets actually shipped in an APK, Android App Bundle or IPA, inspect Addressables, or compare package size | [Game Assets List](../../unity-game-assets-list-skill/SKILL.md) |
+| Review a fresh APK, Android App Bundle or IPA, inspect an existing package, or list upcoming Player inputs and Addressables | [Game Assets List](../../unity-game-assets-list-skill/SKILL.md) |
 | Place or move assets, or inspect, import or compress an image, including 2D Sprites, 3D textures and UI art | [Assets](../../unity-assets-skill/SKILL.md) |
-| Right-size a world sprite at 1,000 PPU, extend terrain or a tree trunk, or resize a button or panel from one backing | [World sprites](../../unity-assets-skill/SKILL.md#choose-an-operation) · [UI artwork](../../unity-ui-skill/SKILL.md#choose-an-operation) · [Replay the image examples](../../unity-performance-skill/references/performance-cases.md#replay-the-image-optimization-examples) |
+| Edit or replace any Unity asset, including during AI updates or testing | [Replace an asset and delete the old version](../../unity-assets-skill/SKILL.md#replace-an-asset-and-delete-the-old-version) |
+| Generate or crop art at the game's size, right-size a world Sprite at 1000 PPU, or resize repeatable art | [World sprites](../../unity-assets-skill/SKILL.md#choose-an-operation) · [UI artwork](../../unity-ui-skill/SKILL.md#choose-an-operation) · [Replay the image examples](../../unity-performance-skill/references/performance-cases.md#replay-the-image-optimization-examples) |
 | Build or repair a UI Toolkit screen, use the common screen record, or reflow a portrait game into landscape | [Unity UI](../../unity-ui-skill/SKILL.md) for layout, artwork, localization and input |
 | Adapt or test iPhone Duo outer and inner displays, cold launch, live folding or physical touch | [Unity iPhone Duo](../../unity-iphone-duo-skill/SKILL.md) |
 | Author motion, fix a jittering gait or sliding foot, or change Animator, 2D rig, Spine or 3D clip playback | [Animation](../../unity-animation-skill/SKILL.md) |
@@ -35,7 +36,7 @@ Pick the result below, open its domain menu, then read the linked headings for t
 | Build a Player for testing, or verify a package already produced | [Build](../../unity-testing-skill/SKILL.md#test-packaging) or [inspect an existing package](../../unity-testing-skill/SKILL.md#existing-test-package) |
 | Configure scene lighting, a 2D or 3D system, Player Settings or release distribution | [Project settings and release](#project-settings-and-release) |
 
-Add a second domain for an actual dependency, change or proof. Audit any Unity image touched through Assets. Launch CLI, tests and capture tools from a [tagged project Cache workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). [Remove task-owned files and review earlier runs](../../unity-code-skill/references/unity-cli.md#close-a-unity-task-and-recover-interrupted-runs) when finishing or recovering work. A lookup ends at the rule. A change includes prerequisites and verification at the real consumer. Follow the headings or pass a menu fragment such as `"#optimize-by-cost"` to the [section reader](#read-one-section).
+Add a second domain for an actual dependency, change or proof. Apply the asset replacement procedure whenever work in any domain supersedes an existing Unity asset. Audit any Unity image touched through Assets. Launch CLI, tests and capture tools from a [tagged project Cache workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). [Remove task-owned files and review earlier runs](../../unity-code-skill/references/unity-cli.md#close-a-unity-task-and-recover-interrupted-runs) when finishing or recovering work. A lookup ends at the rule. A change includes prerequisites and verification at the real consumer. Follow the headings or pass a menu fragment such as `"#optimize-by-cost"` to the [section reader](#read-one-section).
 
 ## Optimize by cost
 
@@ -59,11 +60,14 @@ Use the installed Unity or package version's official guidance for uncovered eng
 
 ## Read one section
 
-The [reader](../../unity-code-skill/scripts/read_topic.py) takes no arguments for the task menu, a menu fragment on its own, a domain for its operation menu, or a domain and quoted link for a section and its inherited instructions. A bare Markdown reference lists headings. Open linked data, code or artwork directly when required. Domain names are `code`, `assets`, `ui`, `animation`, `effects`, `testing`, `performance` and `tech-explain`. Antigravity installs all Unity Skills directly under `~/.gemini/config/skills/`.
+Run the [reader](../../unity-code-skill/scripts/read_topic.py) without arguments for the task menu or pass a menu fragment such as `"#optimize-by-cost"`. For any Skill in the menu, pass its installed name or the part between `unity-` and `-skill`. For example, `iphone-duo`, `unity-iphone-duo-skill` and `qin-unity-skills:unity-iphone-duo-skill` open the same operations.
+
+Add a quoted link from the Skill entry to read a section with its prerequisites. A bare Markdown reference lists headings. Open linked data, code or artwork directly when required. Antigravity installs all Unity Skills directly under `~/.gemini/config/skills/`.
 
 ```text
 macOS/Linux: python3 -B "~/.gemini/config/skills/unity-code-skill/scripts/read_topic.py" assets "references/texture-intake.md#size-new-world-art"
 Windows PowerShell: py -3 -B "~/.gemini/config/skills/unity-code-skill/scripts/read_topic.py" assets "references/texture-intake.md#size-new-world-art"
+Scene lookup: python3 -B "~/.gemini/config/skills/unity-code-skill/scripts/read_topic.py" game-assets-list "#find-a-scene-and-its-assets-by-id"
 ```
 
 ## Require routing across projects

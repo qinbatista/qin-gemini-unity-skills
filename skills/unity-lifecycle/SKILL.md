@@ -1,6 +1,6 @@
 ---
 name: unity-lifecycle
-description: "Qin's Google Antigravity entry and template-sync adapter for the mirrored qin-unity-skills pack. Routes Unity and C# work to the six installed unity-*-skill Skills under ~/.gemini/config/skills/ and runs fast one-command template updates from qin-unity-skills."
+description: "Qin's Google Antigravity entry and template-sync adapter for the mirrored qin-unity-skills pack. Routes Unity and C# work to the matching installed Unity Skills under ~/.gemini/config/skills/ and runs fast one-command template updates from qin-unity-skills."
 ---
 
 # Unity Lifecycle (Antigravity / Gemini Adapter)
@@ -17,6 +17,10 @@ For Unity or C# work, follow the receiving project's startup and source-owner ru
 - [Unity Animation](../unity-animation-skill/SKILL.md): clips, transitions, Blend Trees, rigs, and Spine playback contracts.
 - [Unity Effects](../unity-effects-skill/SKILL.md): particles, shaders, VFX Graph bindings, and visual replay checks.
 - [Unity Testing](../unity-testing-skill/SKILL.md): native Edit/Play Mode tests, frame/memory profiling, and test package verification.
+- [Game Assets List](../unity-game-assets-list-skill/SKILL.md) distinguishes project inputs from shipped package size and local Addressables.
+- [iPhone Duo](../unity-iphone-duo-skill/SKILL.md) covers fold transitions, window geometry, rotation and touch.
+- [Unity Performance](../unity-performance-skill/SKILL.md) covers runtime costs, allocation, simulation and mobile frame pacing.
+- [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) traces a user-facing control or value to its implementation and use.
 
 Use the general Antigravity Skills (`task-analyze-skill`, `workflow-skill`, `code-skill`, `verify-skill`, `project-memory-skill`, `management-skill`) from `qin-gemini-skills` for shared task scope, Cache discipline, verification boundaries, Git delivery, and Obsidian memory.
 
@@ -29,6 +33,8 @@ Use the general Antigravity Skills (`task-analyze-skill`, `workflow-skill`, `cod
 ## Fast Template Update from `qin-unity-skills`
 
 Whenever the user asks to update `qin-gemini-unity-skills` or sync from the `qin-unity-skills` template:
+
+Use the published branch or a clean clone at the verified revision. A local working tree can include ignored game reports inside a Skill directory. Review the planned file list before applying a local template.
 
 1. Check upstream drift (read-only):
    `python3 -B ~/.gemini/config/skills/unity-lifecycle/scripts/sync_check.py`

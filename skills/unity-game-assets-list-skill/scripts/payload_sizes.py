@@ -21,12 +21,13 @@ class PackedSizes:
     def __init__(self, report, scenes):
         self.members = report["members"]
         self.assets = report["assets"]
-        self.archive = {m["path"]: m["id"] for m in self.members}
+        self.archive = {m.get("logicalPath", m["path"]): m["id"] for m in self.members}
         self.lengths = {}
         self.resources = defaultdict(list)
         for m in self.members:
             mid = m["id"]
-            self.lengths[mid, ""] = m.get("fileBytes")
+            pieces = m.get("splitMemberIds")
+            self.lengths[mid, ""] = sum(self.members[i]["fileBytes"] for i in pieces) if pieces else m.get("fileBytes")
             for f in m.get("serializedFiles", []):
                 self.lengths[mid, f["name"]] = f.get("fileBytes")
             for name, length in m.get("resourceFiles", {}).items():
@@ -137,7 +138,8 @@ class PackedSizes:
             members = {self.scenes.get(i, (self.assets[i]["member"], ""))[0] for i in ids}
             for i in ids:
                 members.update(file[0] for file, _, _ in self.spans[i] or [])
-            item["archiveMemberIds"] = sorted(members)
+            parts = {part for mid in members for part in self.members[mid].get("splitMemberIds", [mid])}
+            item["archiveMemberIds"] = sorted(parts)
             item["packedBytes"] = self.packed(ids)
             # The ZIP directory measures this complete dedicated file, including
             # packaging overhead. No fraction of a shared file can establish this cost.
@@ -145,7 +147,7 @@ class PackedSizes:
             if any(users[mid] - {item["id"], None} for mid in members):
                 item["sharedArchive"] = True
             loose = all("zipBytes" in self.assets[i] for i in ids)
-            item["archiveBytes"] = (sum(self.members[mid]["zipBytes"] for mid in members)
+            item["archiveBytes"] = (sum(self.members[mid]["zipBytes"] for mid in parts)
                                     if dedicated and (loose or item["packedBytes"] is not None) else None)
 
     def summary(self, items):

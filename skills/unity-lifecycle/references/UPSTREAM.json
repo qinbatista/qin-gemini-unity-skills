@@ -1,10 +1,10 @@
 {
   "repo": "https://github.com/qinbatista/qin-unity-skills",
   "branch": "master",
-  "commit": "d8609528235fc3d5eed66c2603b41fd37490e02b",
-  "commit_date": "2026-12-09T00:59:54-08:00",
-  "commit_subject": "Enforce UI-direct SO rules, local persistence with rollback, and Gold Panner case study",
-  "synced_at": "2026-12-09",
+  "commit": "5d5af17eef1f943448ac51f8ebf2944d1431c1b0",
+  "commit_date": "2026-12-11T23:39:44-08:00",
+  "commit_subject": "Route Unity symptoms to the first observable failure and verify catalog paths",
+  "synced_at": "2026-12-11",
   "mirrored_skills": [
     "unity-animation-skill",
     "unity-assets-skill",

@@ -331,6 +331,108 @@ main {
   margin-top: auto;
   color: var(--muted);
 }
+.asset-kind-section + .asset-kind-section {
+  margin-top: 6px;
+}
+.asset-kind-heading {
+  margin: 0;
+  padding: 7px 4px 4px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 650;
+}
+.player-asset-grid .card {
+  height: 66px;
+}
+.player-assets #category {
+  width: clamp(132px, 35vw, 205px);
+  grid-template: "label amount arrow" / minmax(0, 1fr) auto 7px;
+}
+.player-assets #category-list {
+  width: min(248px, calc(100vw - 2 * var(--gutter)));
+}
+.player-assets .category-option {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.player-asset-grid .shared-asset {
+  border-color: #65c892;
+}
+html[data-workspace-appearance="light"] .player-asset-grid .shared-asset {
+  border-color: #238452;
+}
+.player-asset-grid .art {
+  flex: 1;
+  min-height: 0;
+}
+.player-asset-grid img:not(.preview-ready) {
+  visibility: hidden;
+}
+.asset-icon-symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.asset-type-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  gap: 3px;
+  color: var(--muted);
+}
+.asset-type-icon svg {
+  display: block;
+  width: 29px;
+  height: 29px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.asset-type-icon[data-icon="vfx"] { color: light-dark(#6944a5, #d1adff); }
+.asset-type-icon[data-icon="animation"] { color: light-dark(#226879, #94dcec); }
+.asset-type-icon[data-icon="fonts"] { color: light-dark(#865328, #f1c59a); }
+.asset-type-icon[data-icon="fonts"] svg {
+  width: 23px;
+  height: 23px;
+}
+.asset-icon-format {
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1;
+}
+.player-asset-grid .preview-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.asset-tooltip {
+  position: fixed;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  width: min(320px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 32%);
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+.asset-tooltip-name {
+  font-size: 13px;
+  line-height: 17px;
+}
+.asset-tooltip-meta,
+.asset-tooltip-path {
+  color: var(--muted);
+}
 .notice {
   padding-block: 12px;
   color: var(--glass-warning, #ffdc96);

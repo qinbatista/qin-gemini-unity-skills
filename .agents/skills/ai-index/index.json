@@ -48,7 +48,7 @@
     },
     {
       "id": "mirrored-unity-skills",
-      "summary": "Verbatim upstream Unity global Skills mirrored from qin-unity-skills (code, assets, ui, animation, effects, testing).",
+      "summary": "Unity domain Skills mirrored from qin-unity-skills, including package size, device layout, performance and technical explanations.",
       "document": ".agents/skills/ai-index/structure.md",
       "sources": [
         "skills/unity-animation-skill",
@@ -56,7 +56,11 @@
         "skills/unity-code-skill",
         "skills/unity-effects-skill",
         "skills/unity-testing-skill",
-        "skills/unity-ui-skill"
+        "skills/unity-ui-skill",
+        "skills/unity-game-assets-list-skill",
+        "skills/unity-iphone-duo-skill",
+        "skills/unity-performance-skill",
+        "skills/unity-tech-explain-skill"
       ],
       "dependencies": []
     },

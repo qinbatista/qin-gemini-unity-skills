@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity UI"
+  short_description: "Build and adapt responsive UI Toolkit screens"
+  default_prompt: "Use $unity-ui-skill to adapt this portrait menu to landscape and verify every button still works."

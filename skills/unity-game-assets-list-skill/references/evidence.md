@@ -23,7 +23,11 @@ The [group builder](../scripts/asset_groups.py) takes membership from loose file
 
 ## Measure asset sizes
 
+Reconcile the artifact first. Its bytes on disk equal the sum of all ZIP member compressed lengths plus the remaining ZIP structure. The remaining bytes cover headers, directories, alignment, signing data and other archive overhead. Keep code, frameworks, SDK files and native engine data in the full ledger. Source and Unity payload totals use their own evidence and units.
+
 Read integer byte counts from the package. The terminal and offline page display decimal MB to two places in both languages. Positive values below 10,000 bytes display as `<0.01MB`. Exact byte counts stay in the grouped and raw JSON and the audit CSV.
+
+The reader decodes hashed Unity Player data files after checking their serialized format. Contiguous `.split0`, `.split1` and later members are reassembled for object parsing. The ledger keeps every physical member and sums its compressed bytes once. Missing or ambiguous fragments leave a coverage issue.
 
 | Field in `game-assets.json` | Measurement |
 | --- | --- |

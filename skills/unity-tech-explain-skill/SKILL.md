@@ -1,6 +1,6 @@
 ---
 name: unity-tech-explain-skill
-description: Explain how to use Unity code, Skills, gameplay systems and Editor features. Start at the field, component or control the user works with, show their action and its visible result, then explain the relevant mechanism briefly.
+description: Explain how Unity code, gameplay systems, Editor controls or Skills work and how to use them.
 ---
 
 # Unity Tech Explain
@@ -8,6 +8,8 @@ description: Explain how to use Unity code, Skills, gameplay systems and Editor 
 **Project rules come first.** Read the applicable project and registered domain sources for technical facts. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when a Unity command is needed and no project or registered shared owner governs Unity CLI.
 
 Use this Skill for the explanation part of a Unity request. Honor the user's language, requested format and depth.
+
+For a question about a value, follow one change from the control or call the user recognizes to the next observable result. Point out any later save, callback or reload that can change that result.
 
 ## Choose an operation
 

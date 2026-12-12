@@ -13,8 +13,8 @@ from uuid import uuid4
 
 # Embedded hosts verify this source before executing it. Pin its dependencies to the same release.
 VIEW_DEPENDENCIES = (
-    ("payload_sizes", "9b547fb3c33c2f43363097b77ad444972fb78473f3ff3951dfa50e6cea496893"),
-    ("asset_groups", "6b9be3325f292c254a38c55eba354162de99e3e35f0068e0efb8ce1faffcb169"),
+    ("payload_sizes", "94588c822e26fb6a7f532c7398d10c7a0a3a0c042f2bb7b48c29fa990da5f730"),
+    ("asset_groups", "a766ca74daa1fe7aad8b5f7e474d812c2370397dc7a5da5f1ab6ea791e5459ea"),
 )
 
 

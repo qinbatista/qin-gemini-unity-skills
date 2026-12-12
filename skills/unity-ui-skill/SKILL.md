@@ -1,6 +1,6 @@
 ---
 name: unity-ui-skill
-description: Adapt Unity game screens in UI Toolkit using one per-screen record for layout, readable text, artwork and input. Use for safe areas, portrait-to-landscape reflow, iPhone Duo display changes and native UI regression.
+description: Build and adapt Unity UI Toolkit screens for safe areas, orientation changes, localized text, artwork and touch input.
 ---
 
 # Unity UI
@@ -14,6 +14,8 @@ Treat the Skill's methods as adaptable defaults. Use the approach that best fits
 Read the selected headings by link or [section reader](../unity-code-skill/scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
 
 Use Unity UI Toolkit for screen adaptation. Start with the [adaptation guide](references/adaptation-guide.md) and fill one [screen record](references/screen-adaptation-record.md) for the production UXML tree. Its five sections cover the surface, window policy, regions, exceptions and acceptance. For linked work use `unity-ui-build` for construction, `ui-screen-adaptation` for viewport rules and `ui-button-test` for input replay. [Read the illustrated web guide](https://qinbatista.github.io/qin-unity-skills/)
+
+For a control that looks aligned but misses taps, compare the panel coordinates of one real pointer event with the resolved element bounds and the picked target before changing artwork or padding.
 
 ## Choose an operation
 
@@ -35,6 +37,7 @@ For a new screen follow [Build a screen](#build-a-screen). For an existing page 
 | Controls become tiny on the cover display or oversized when unfolded | [Set bounds for each group](references/screen-adaptation.md#set-bounds-for-each-group) and replay the pane change with the screen open. |
 | A press feels inert, changes its hit box or leaves a recycled row highlighted | [Give actions visible feedback](references/layout-and-input.md#give-actions-visible-feedback). |
 | Whole-game UI for a portrait-designed game on phones, tablets and foldables | [Portrait game UI matrix](references/screen-profiles.md#portrait-game-ui-matrix) and [wide-window review](references/screen-profiles.md#verify-the-wide-window-of-a-portrait-game). |
+| Generate, crop or replace a UI component at the game's authored size | [Size UI artwork](references/artwork-intake.md#size-ui-artwork). Compare the export's painted bounds with the actual component and its same-game reference in baseline pixels. For an approved replacement, [delete the old version](../unity-assets-skill/SKILL.md#replace-an-asset-and-delete-the-old-version). |
 | Wrong, sliced or split artwork | [Source and component identity](references/artwork-intake.md#source-component-and-instance-identity) or [YoFaAssets split handoff](references/artwork-intake.md#yofaassets-split-to-unity). Audit each touched image through Assets. |
 | A panel or button needs several sizes or ships a large bitmap per size | [Resize buttons and panels](references/artwork-intake.md#resize-buttons-and-panels) with a shared backing, fixed corners and a stretched or tiled center. |
 | Artwork stretched after resizing or captions squeezed into a navigation row | [UI Toolkit artwork and navigation](references/screen-adaptation.md#ui-toolkit-artwork-and-navigation). Verify original proportions, caption ink and actual button hits. |
@@ -47,7 +50,7 @@ For a new screen follow [Build a screen](#build-a-screen). For an existing page 
 
 ## Build a screen
 
-1. Use [artwork intake](references/artwork-intake.md#source-component-and-instance-identity) to bind accepted art to its page, state and component. Reuse shared assets and find the data and localization owners.
+1. Use [artwork intake](references/artwork-intake.md#source-component-and-instance-identity) to bind accepted art to its page, state and component. [Size new or cropped artwork](references/artwork-intake.md#size-ui-artwork) to the receiving layout. Reuse shared assets and find the data and localization owners.
 2. Build the screen in UI Toolkit. Put related labels, icons and controls in [semantic groups and reusable templates](references/layout-and-input.md#hierarchy-and-reuse). Keep structure in UXML, layout and visual states in USS, and bindings and actions in C#. [Inspect the mounted tree](references/layout-and-input.md#import-and-inspect-the-mounted-tree) in the project's Unity version. For a mixed project, locate existing Canvas input and sorting owners before mounting the Toolkit surface.
 3. [Localize](references/layout-and-input.md#localized-content) from the first screen, even for a single-language release. Use stable locale keys for all player-facing copy and support formatting, fonts and language refresh.
 4. Start new screens with the [screen layout configuration](assets/screen-layouts.json). Select a [base composition and local overlays](references/screen-profiles.md) and apply [uniform scaling](references/screen-adaptation.md). On the confirmed iPhone Duo outer display, place the adjacent action beside the upper-right camera and [fit the top resource row](references/adaptation-guide.md#fit-the-top-resource-row) at its declared center before using a second line. Project that same aperture for both landscape turns. The inner display uses the active window geometry in both orientations. Verify each supported pose through the [Duo capture rules](references/screen-profiles.md#capture-each-iphone-duo-display-separately).

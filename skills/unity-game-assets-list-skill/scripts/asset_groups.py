@@ -32,7 +32,7 @@ def sdk_sample(path):
 def scene_payloads(members, rows):
     files = [{f["name"].casefold() for f in m.get("serializedFiles", []) if f.get("objectCount", 0) > 0}
              for m in members]
-    locations = {m["path"].casefold(): m["id"] for m in members}
+    locations = {m.get("logicalPath", m["path"]).casefold(): m["id"] for m in members}
     legacy = defaultdict(set)
     for r in rows:
         if r["type"] == "Scene" and r.get("file", "").casefold().endswith(".sharedassets"):
@@ -96,7 +96,7 @@ def physical_media(report):
     serialized = [(m["id"], f) for m in members for f in m.get("serializedFiles", [])]
     if serialized and all("externalFiles" in f for _, f in serialized):
         external_users = defaultdict(set)
-        member_paths = {m["path"].casefold(): m["id"] for m in members}
+        member_paths = {m.get("logicalPath", m["path"]).casefold(): m["id"] for m in members}
         for mid, f in serialized:
             for dependency in f["externalFiles"]:
                 external_users[dependency.casefold()].add((mid, f["name"].casefold()))

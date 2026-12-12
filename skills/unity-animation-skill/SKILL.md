@@ -1,6 +1,6 @@
 ---
 name: unity-animation-skill
-description: Route Unity motion tasks by grounded walk and run, foot sliding or jitter, gait playback speed, Animator states, Blend Trees, clips, events, easing, source-footage review, 2D rigs and Spine migration.
+description: Author or fix Unity character motion, Animator clips, Blend Trees and 2D rigs. Use for sliding feet, gait timing and Spine migration.
 ---
 
 # Unity Animation
@@ -14,6 +14,8 @@ Treat the Skill's methods as adaptable defaults. Use the approach that best fits
 Read the selected headings by link or [section reader](../unity-code-skill/scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
 
 For linked work select `explain unity-animation` for native authoring or `explain skeletal-animation` for rigs and Spine. Bind the actual Prefab or variant, Animator root and playback contract.
+
+When feet slide, compare the planted foot in clip space and in the moving character's world space over the same frames. This separates a contact error in the clip from a mismatch in travel speed.
 
 ## Choose an operation
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity iPhone Duo"
+  short_description: "Test Unity window changes, rotation and touch on iPhone Duo"
+  default_prompt: "Use $unity-iphone-duo-skill to check why taps stop lining up after I unfold the phone."

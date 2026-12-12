@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity Tech Explain"
+  short_description: "Explain Unity features through a concrete example"
+  default_prompt: "Use $unity-tech-explain-skill to show how the wallet saves a coin pickup and restores it on launch."

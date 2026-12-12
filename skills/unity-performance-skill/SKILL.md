@@ -1,6 +1,6 @@
 ---
 name: unity-performance-skill
-description: Review runtime cost on every Unity task, including requests that omit performance. Install adaptive mobile frame pacing with iOS and Android device signals. Select, create and run behavioral optimization cases. Use for C# hot paths, pooling, asset loading and release, 2D simulation architecture, ECS and Jobs, physics, shader cost, reusable VFX and matched performance measurements.
+description: Optimize Unity runtime costs, allocations, asset lifetimes, physics and rendering. Set up adaptive mobile frame pacing.
 ---
 
 # Unity Performance
@@ -10,6 +10,8 @@ description: Review runtime cost on every Unity task, including requests that om
 Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) when explaining how a Unity Skill, feature or code path works.
 
 Use the [completion review](#review-every-unity-task) for every Unity request. For a linked game, use the registered `game-code-logic` and applicable `game-effect` or `unity-game-testing` workflow. Select a method that fits the receiving game and [share reusable improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change).
+
+Choose a reproducible scene and a cost that would change if the diagnosis were correct. Compare the same workload on the same target, keeping warm-up, frame limits and capture settings comparable.
 
 ## Integrate mobile frame pacing
 

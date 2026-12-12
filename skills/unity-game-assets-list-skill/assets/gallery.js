@@ -44,8 +44,9 @@ const base = (p) => p.slice(p.lastIndexOf("/") + 1);
 const memberOf = (r) => data.members[r.member];
 const nameOf = (r) => r.name || base(r.source || "") || r.type;
 const notItemized = tr("Not itemized", "未单列");
-const packedLabel = tr("Unity payload before compression", "Unity 打包数据（压缩前）");
-const archiveLabel = tr("Size in the final package", "最终包体实占");
+const packedLabel = tr("Serialized and streamed bytes in the package", "包内 Unity 对象与流数据");
+const archiveLabel = tr("Itemized compressed size in the final package", "可归属的包内压缩大小");
+const fileOnly = catalog.items.length === 0 && data.members.length > 0;
 let sizeMode = "archiveBytes";
 function amount(row) {
   if (row.onlyMember) return row.zipBytes;
@@ -335,8 +336,9 @@ function categoryCells(category) {
   const partial = measured < total.count;
   const value = total[sizeMode];
   const amount = node("span", "menu-size", value == null ? notItemized :
-    (partial ? tr("Known ", "已知 ") : "") + size(value));
-  amount.title = (sizeMode === "archiveBytes" ? archiveLabel : packedLabel) +
+    (partial ? tr("Measured ", "已测 ") : "") + size(value));
+  amount.title = (fileOnly ? tr("Compressed package members", "包内文件压缩大小")
+    : sizeMode === "archiveBytes" ? archiveLabel : packedLabel) +
     " · " + measured + "/" + total.count;
   const countCell = node("span", "menu-count", fmt(total.count));
   countCell.append(node("span", "count-unit", tr(" items", " 项")));
@@ -371,8 +373,15 @@ function refreshCategories(key = "all") {
     key, label: cat[key] || key, rows: groups.get(key) || [], total,
   })).sort((a, b) => (b.total[sizeMode] ?? -1) - (a.total[sizeMode] ?? -1)
     || b.total.count - a.total.count);
-  categories = [{ key: "all", label: tr("All assets", "全部素材"),
-    rows: [...catalog.items].sort(bySize), total: catalog.totals }, ...media];
+  const all = fileOnly ? {
+    key: "all", label: cat.members, rows: rowsFor("members"), total: {
+      archiveBytes: data.package.zipMemberBytes, archiveCount: data.members.length, count: data.members.length,
+    },
+  } : {
+    key: "all", label: tr("Identified game assets", "已识别素材"),
+    rows: [...catalog.items].sort(bySize), total: catalog.totals,
+  };
+  categories = fileOnly ? [all] : [all, ...media];
   menu.replaceChildren();
   categories.forEach((category, index) => {
     const option = node("button", "category-option");
@@ -387,10 +396,11 @@ function refreshCategories(key = "all") {
 }
 const measure = el("size-mode");
 measure.setAttribute("aria-label", tr("Asset size measurement", "素材大小口径"));
-for (const [key, label] of [["archiveBytes", tr("Package", "包体实占")],
-  ["packedBytes", tr("Unity data", "Unity 压缩前")]]) {
+for (const [key, label] of [["archiveBytes", tr("Compressed", "压缩实占")],
+  ["packedBytes", tr("Unity payload", "包内对象")]]) {
   measure.add(new Option(label, key));
 }
+measure.hidden = fileOnly;
 measure.onchange = () => {
   sizeMode = measure.value;
   refreshCategories(categories[currentCategory].key);
@@ -473,6 +483,7 @@ function openPackage() {
   const panel = el("package-body");
   panel.replaceChildren();
   panel.append(node("p", "", data.package.name));
+  panel.append(node("p", "", fmt(data.package.bytes) + tr(" bytes on disk", " 字节")));
   function row(label, amount, key) {
     const item = node(key ? "button" : "div", "package-row");
     if (key) {
@@ -530,7 +541,7 @@ const buildLabel = version ? version[1] + (version[2] ? " (" + version[2] + ")" 
 el("build").append(node("span", "platform", platform + " · "), node("span", "", buildLabel));
 el("title").title = view.title;
 el("build").title = filename;
-el("package-label").textContent = tr("Package", "包体");
+el("package-label").textContent = tr("Actual package", "实际包体");
 el("package-size").textContent = size(data.package.bytes);
 el("package-info").title = tr("Package breakdown", "查看包体明细") + " · " + size(data.package.bytes);
 el("package-info").onclick = openPackage;
@@ -548,5 +559,8 @@ el("details").onclose = () => el("detail-body").querySelector("audio")?.pause();
 if (data.issues.length) {
   el("coverage").hidden = false;
   el("coverage").textContent = fmt(data.issues.length) + tr(" extraction issues", " 处内容未完整读取");
+} else if (fileOnly) {
+  el("coverage").hidden = false;
+  el("coverage").textContent = tr("Archive entries measured. No Unity object breakdown for this build.", "此构建已测量包内文件大小，暂无 Unity 对象明细。");
 }
 refreshCategories();

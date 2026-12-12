@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity Animation"
+  short_description: "Fix character motion, animation timing and rig playback"
+  default_prompt: "Use $unity-animation-skill to check why my character’s feet slide when I slow the walk cycle."

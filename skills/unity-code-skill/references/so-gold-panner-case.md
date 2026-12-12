@@ -1,54 +1,31 @@
 # Gold Panner ScriptableObject Case Study
 
-This worked case shows how **Gold Panner** (`Unity-淘金热`) implements the universal Unity ScriptableObject rules: direct UI-to-SO interaction with zero server waits, mandatory local persistence with startup remote alignment for every server-interacting SO, optimistic local settlement with a recorded mutation journal and full rollback on sync failure, and server-authoritative coin/cash exchanges inside Unity Cloud Code.
+Gold Panner uses one runtime player SO for the HUD and gameplay. This case applies the [startup restore](so-data-controller.md#restore-server-backed-sos-once-per-binding) and [transaction outcome](so-data-controller.md#reconcile-writes-by-their-outcome) rules to its two Cloud Save domains and separate paid-cash ledger.
 
 ## Data owners and storage modes
 
-| Asset | Class | Mode | Role |
-| --- | --- | --- | --- |
-| `Assets/SOFiles/PlayerData.asset` | `GoldRushPlayerData` | `DirectAccessOnline` | Single runtime gameplay and currency SO for Coins, Stamina, locally aligned Cash, Inventory, Camp, Auction and pending transaction journals. |
-| `Assets/SOFiles/PlayerTransactions.asset` | `GoldRushDeviceProgressData` | `DirectAccess` | Encrypted local device store (`head.record` + immutable Basin/Bag/Camp/Auction sections) backing `GoldRushPlayerData` so every server-interacting domain survives restarts and reads immediately on startup. |
-| `Assets/SOFiles/EconomyConfig.asset`, `GameplayConfig.asset`, catalogs | Authored config SOs | `None` | Read-only game rules and authored content catalogs shared directly with UI and gameplay. |
-| `GoldRushCloud/GoldRushWallet/` | `WalletLedger` (`ExchangeCash`, `BuyFieldTool`, `Fulfill`, `ReadBalances`) | Unity Cloud Code | Server-authoritative exchange and purchase settlement. Evaluates rates, debits Cash, records idempotent receipts and returns the real final settled balances. |
+| Owner | Storage | Responsibility |
+| --- | --- | --- |
+| `PlayerData.asset` and `GoldRushPlayerData` | `DirectAccessOnline` gameplay coin key and a separate gameplay progress file | The coin key owns the spendable star-coin balance. The progress file owns stamina and recovery, Camp stock and loadout, inventory and Codex, appraisal and harvest receipts, river selection and the saved auction board. |
+| `PlayerTransactions.asset` and `GoldRushDeviceProgressData` | `DirectAccess` encrypted device save | Restores the runtime SO on cold launch and durably records local edits, synchronization state and pending operations. |
+| `EconomyConfig.asset`, `GameplayConfig.asset` and catalogs | Authored SOs | Supply game rules and content locally. |
+| `GoldRushWallet` | Unity Cloud Code ledger | Owns paid cash and verifies store purchases. `ReadBalances` reads it. `ExchangeCash` and `BuyFieldTool` settle cash-funded gameplay exchanges by operation ID. The runtime SO caches the acknowledged cash for display. |
 
-## Startup alignment and local persistence
+## Startup and follow-up sync
 
-1. At boot, `GoldRushPlayerData.InitializeShared()` instantiates one runtime copy of `PlayerData.asset` and binds its encrypted local slot (`PlayerTransactions.asset`) before any Camp or River UI opens.
-2. UI mounts directly against `GoldRushPlayerData.Shared` (`Coins`, `Stamina`, `Cash`, `Inventory`, `CampAppraisals`, `CampOwned`) and subscribes to `GoldRushPlayerData.Shared.Changed`. First paint never stalls waiting for authentication or Cloud Code.
-3. Once Unity Authentication succeeds, the sync owner runs startup alignment:
-   - `OpenVisibleGameplayCloudAsync` aligns gameplay coins (`DirectAccessOnline`) and gameplay progress (`UnityCloudSaveFileStore`) with remote Cloud Save and persists the aligned state locally.
-   - `GoldRushCoinPurchaseController` refreshes the authenticated `GoldRushWallet` snapshot and calls `GoldRushPlayerData.Shared.AlignServerCashBalance(userId, balance)` so the local SO holds and persists the server-aligned Cash balance.
+1. Bootstrap opens Camp while Unity Services initializes. The device save supplies first paint and local gameplay. Camp, Merchant and River share `GoldRushPlayerData.Shared` and its `Changed` event.
+2. The authenticated service opens `GoldRushPlayerData.OpenGameplayCloudAsync`. After the device binding is durable, it starts one coin-key read and one full progress restore concurrently. Repeated callbacks join the same work. A failed read keeps that domain's device values. Successful reads stay applied.
+3. The wallet's account path handles the paid cash balance independently and projects it through `AlignServerCashBalance`. Merge each accepted gameplay result through the device write queue before publishing it to views.
+4. Camp tabs, Merchant, River and other views reuse the runtime SO when revisited. Edits or recovery dispatch only the owning domain. The explicit Settings refresh calls `RefreshGameplayCloudAsync`. Overlapping refresh requests share the same work.
 
-## UI interaction, optimistic local settlement, and rollback
+## Optimistic cash exchanges
 
-```text
-UI click (Exchange Cash -> Coins / Stamina / Appraisal Rush / Field Tool)
-  -> GoldRushPlayerData.TryExecuteLocalCashExchange(...)
-     1. Validate locally (sufficient Cash, valid quote, no conflicting pending order)
-     2. Record pending transaction + pre-change rollback snapshot in local SO journal
-     3. Settle locally immediately (deduct Cash, credit Coins/Stamina/Tool/Appraisal)
-     4. Save encrypted local record + fire Changed -> UI updates immediately (0 server wait)
-  -> Background single Cloud Code request (GoldRushWallet.ExchangeCash / BuyFieldTool)
-     - Server executes exchange math + atomic CAS in Unity Cloud and returns final settled data
-     ├─ Sync succeeded:
-     │    Confirm journal entry -> applied, reconcile Cash/grants to authoritative server response,
-     │    persist aligned local SO, notify Changed if reconciled values differ
-     └─ Sync failed (rejection, conflict, auth/network error):
-          Roll back ALL local value changes from the recorded snapshot (restore Cash, revert Coins,
-          revert Stamina + recovery timer, remove unconfirmed Tool, restore Appraisal finish),
-          persist reverted local SO, fire Changed + rollback notification so UI snaps back cleanly
-```
+`CampResourceShopController` submits through `GoldRushCoinPurchaseController`. `GoldRushPlayerData.BeginOptimisticCashExchange` records the order, applies the provisional cash debit and gameplay grant, and updates views. After the pending order reaches disk, the controller sends one logical Cloud Code operation. On acceptance it persists the authoritative receipt. On definitive rejection the SO reverses every provisional change from that order, including stamina timing, a field tool grant or the affected appraisal deadline. A lost or inconclusive response restores the visible baseline and retains the original order for recovery.
 
-## Key Gold Panner call sites
-
-- **HUD**: `Assets/Scripts/UI/common/SharedHudElement.cs` reads Cash, Coins and Stamina directly from `GoldRushPlayerData.Shared` and updates via `Changed`.
-- **Coin & Stamina Exchange UI**: `Assets/Scripts/UI/main/CampResourceShopController.cs` invokes optimistic local settlement directly without showing a blocking server-wait dialog (`StaminaNotice.Processing`) or locking navigation (`BlocksResourceShopNavigation`).
-- **Merchant & Appraisal Rush UI**: `Assets/Scripts/UI/main/CampLocalPageData.cs` mutates `GoldRushPlayerData` directly and returns immediately to the UI while local disk persistence and Cloud Code sync complete in the background.
-- **River Field Tools**: `Assets/Scripts/GoldRushGame/GoldRushGame.FieldTools.cs` and `UIManager.FieldTools.cs` settle Cash-funded field tool restocks optimistically through the SO and sync once with `GoldRushWallet.BuyFieldTool`.
-- **Unity Cloud Code Settlement**: `GoldRushCloud/GoldRushWallet/WalletCashExchange.cs` owns every exchange quote, balance check, atomic debit and authoritative final balance response.
+Ordinary gameplay saves retain committed local data through a provider failure. They retry with the owning domain's pending operation and revision.
 
 ## Verification boundary
 
-- Verify `SODataController` local persistence, startup alignment and rollback-on-failure in `SOCloudProviderTests.cs`.
-- Verify Gold Panner's local SO settlement, single-request Cloud Code reconciliation and rollback-on-failure in `Assets/Tests/Economy/Editor/GoldRushCoinMigrationTests.cs` and `GoldRushProgressSyncTests.cs`.
-- Verify all rendered Camp, Merchant, Auction, Bag, Codex, Loadout, Stamina, Coin Exchange, Cash Shop and River UI flows through `skills/testing-skill/tests/run_full_ui.py` and `GoldRushCoinPurchaseBindingTests.cs`.
+- Drive the real binding in `Assets/Tests/Economy/Editor/GoldRushProgressSyncTests.cs`. Hold one read open, confirm both domains started exactly once, repeat the binding and enter each affected view. Fail each read separately to confirm that only its domain retries and the local snapshot remains usable.
+- Use `Assets/Tests/Economy/Editor/GoldRushHostedProgressTests.cs` for a cold restore against UGS Stage. Read back the coin key, complete progress and independent Cash snapshot with a disposable test player. Keep this provider evidence separate from controlled channels.
+- Use `Assets/Tests/Economy/Editor/GoldRushCoinMigrationTests.cs` for wallet acceptance, full rollback on rejection and cold recovery of the retained order. Use `skills/testing-skill/tests/run_full_ui.py` for mounted navigation and HUD checks.

@@ -1,6 +1,6 @@
 ---
 name: unity-code-skill
-description: Route mixed Unity requests and changes to this Skill pack. For C# use the code routes for gameplay architecture, lifecycle, Jobs, GC, serialization, server connections and data updates, local and cloud saves, SDKs and source checks, including ordinary C# outside Unity.
+description: Write or review C# and implement Unity gameplay, ScriptableObject saves and SDK integrations. Route mixed Unity requests and pack changes.
 ---
 
 # Unity Code
@@ -17,6 +17,8 @@ Use the [mobile game setup](references/global-skill-routing.md#choose-by-task) t
 
 For linked gameplay use `explain game-code-logic`, or `explain yofa-plugin` for the provider integration. Bind the owning type, callers and supported C# version. For ordinary C# outside Unity use the style and checker with the project's own runtime.
 
+For a mixed defect, start with the first incorrect state visible to a caller. Trace its writer and the next lifecycle transition before choosing between gameplay, persistence and presentation changes.
+
 ## Choose an operation
 
 | Operation | Read for this task |
@@ -27,7 +29,7 @@ For linked gameplay use `explain game-code-logic`, or `explain yofa-plugin` for 
 | Run Unity CLI, stage test-only assets, or capture a replay | [Launch from a tagged project Cache workspace](references/unity-cli.md#unity-cli-and-recording-output-locations). [Verify cleanup and review interrupted runs](references/unity-cli.md#close-a-unity-task-and-recover-interrupted-runs). |
 | Design or audit ScriptableObject fields, shared state, keyed records or local and online schema changes | Follow the [ten data ownership and compatibility checks](references/scriptableobject-data-contracts.md#design-and-review-a-data-owner) and the [spell and wallet examples](references/scriptableobject-data-contracts.md#spell-catalog-and-player-wallet). For production asset registries, use the [enum-keyed Addressables format](references/scriptableobject-data-contracts.md#enum-keyed-addressables-catalogs). |
 | Connect or replace a server, change an endpoint, or handle a server data update | [Find the owner of the value](references/so-data-controller.md#choose-the-owner-for-server-data). Extend the game's existing owner, or use SODataController when the data has no owner. |
-| Route an SO property to storage, apply UI-direct local-first sync with rollback, or inspect the Gold Panner case study | Follow [UI-direct SO rules and rollback](references/so-data-controller.md#ui-direct-so-interaction-local-persistence-and-server-rollback), choose a [storage mode](references/so-data-controller.md#choose-one-mode-per-domain), read the [Gold Panner case study](references/so-gold-panner-case.md), [audit costs across all six modes](references/so-data-controller.md#audit-storage-cost-by-mode), review [whole-file checkpoints](references/so-data-controller.md#batch-whole-file-saves), or [run the pickup walkthrough](references/so-data-controller.md#run-the-pickup-walkthrough). |
+| Route an SO property to storage, audit startup or per-view sync, or implement optimistic transactions | [Restore server-backed SOs once per binding](references/so-data-controller.md#restore-server-backed-sos-once-per-binding) and [reconcile writes by outcome](references/so-data-controller.md#reconcile-writes-by-their-outcome). See [Gold Panner](references/so-gold-panner-case.md), [storage modes](references/so-data-controller.md#choose-one-mode-per-domain), [mode costs](references/so-data-controller.md#audit-storage-cost-by-mode), [whole-file checkpoints](references/so-data-controller.md#batch-whole-file-saves) and the [pickup walkthrough](references/so-data-controller.md#run-the-pickup-walkthrough). |
 | Define a scene Singleton or maintain a legacy ScriptableObject save | Use the [Singleton definition and Manager example](references/unity-game-code-structure-design.md#singleton-managers) and the [local save base and data example](references/unity-lifecycle-and-serialization.md#scriptableobject-local-files). Both include portable C# source. |
 | Save ScriptableObject data for an offline-capable game with optional cloud sync | [Local-first ScriptableObject cloud saves](references/local-first-cloud-saves.md#implement-a-local-first-save) pairs the local JSON with a replaceable cloud adapter. |
 | Write or review C# | [Style and method boundaries](references/unity-csharp-rules.md#c-style) and the [source check](#c-source-checks). Call the real owner directly. |

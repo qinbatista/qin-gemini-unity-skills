@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity Testing"
+  short_description: "Run Unity tests, diagnose faults and verify test builds"
+  default_prompt: "Use $unity-testing-skill to choose and run the smallest test that reproduces this scene reload bug."

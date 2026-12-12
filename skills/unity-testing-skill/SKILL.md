@@ -1,6 +1,6 @@
 ---
 name: unity-testing-skill
-description: Route Unity verification by Editor, Play Mode, Player, device, crash, frame time, memory, test packaging or provider evidence. Use to choose the smallest runner and verify the exact result.
+description: Run Unity Editor, Play Mode, Player and device tests. Diagnose crashes, frame spikes or memory growth and verify test builds.
 ---
 
 # Unity Testing
@@ -15,11 +15,14 @@ Read the selected headings by link or [section reader](../unity-code-skill/scrip
 
 For linked work use `explain unity-game-testing` and the project's test map, runner and acceptance boundary. Bind the source, expected result and applicable runtime. Documentation uses saved source and resolved link readback. For an actual run apply [runtime selection](#prepare-and-run) and [evidence delivery](#interpret-and-deliver).
 
+Reproduce the reported failure at the lowest layer that can observe it. If the missing behavior depends on platform callbacks, carry the same case to the Player or device and report the last confirmed step.
+
 ## Choose an operation
 
 | Requested proof | Route |
 | --- | --- |
 | Editor compile, Edit Mode logic, Play Mode interaction or teardown | [Inputs and runner](references/runtime-and-artifact-evidence.md#verify-the-actual-inputs-and-runner). Select the smallest native case that reaches the actual consumer. |
+| Replace an asset in a test fixture or verify a permanent asset replacement | [Replace an asset and delete the old version](../unity-assets-skill/SKILL.md#replace-an-asset-and-delete-the-old-version). |
 | Scene loading or transition readiness | [Inputs, readiness and reentry](references/runtime-and-artifact-evidence.md#verify-the-actual-inputs-and-runner). |
 | Whole-game UI coverage or a repeat audit | [Register the production inventory, run the native cases and verify coverage](../unity-ui-skill/references/layout-and-input.md#run-whole-game-ui-verification). Choose complete, focused or changed scope before replay. |
 | Display, input or motion | [Playable scene review](references/runtime-and-artifact-evidence.md#playable-scene-review). Exercise the affected state and reentry at the actual viewport. |
@@ -34,7 +37,7 @@ For linked work use `explain unity-game-testing` and the project's test map, run
 
 ## Prepare and run
 
-Start preparation and the runner in a [tagged Cache workspace](../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Stage test-only images and scripts under the tag in the copied project's `Assets`. Keep requested project assets and their GUIDs in the game.
+Start preparation and the runner in a [tagged Cache workspace](../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Stage test-only images and scripts under the tag in the copied project's `Assets`. Run temporary substitutions in the isolated fixture. For a user-confirmed replacement, complete deletion of the superseded asset in the authorized fixture or game. Teardown restores borrowed test inputs and preserves accepted replacements in the game.
 
 Keep automation with its Editor-only or external owner. Follow the tester’s or receiving game’s selected runtime and host for each platform. For subsequent iOS tasks, resolve the tester’s saved physical device through the local device preference and verify its model and installed build in the current run. When the runtime is unspecified, prefer an available authorized physical device, then a compatible emulator or simulator. Do not download, create, or retain local iOS Simulator runtimes/devices (`~/Library/Developer/CoreSimulator`) or Android AVD images unless explicitly requested. Shut down and delete any disposable task Simulator device and its caches immediately at task finish. When the host is unspecified and its local ABI cannot run the case, use the configured compatible host. Preserve package identity and effective defaults.
 

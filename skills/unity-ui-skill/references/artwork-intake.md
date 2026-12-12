@@ -2,7 +2,7 @@
 
 ## YoFaAssets split to Unity
 
-Resolve the current YoFaAssets owner and run `explain ui-split` for extracting or supplementing artwork. Its screen-adaptation workflow owns saved artwork compositions, their coordinates and any approved aspect-specific variants. Use the accepted output directly when it already exists. Read `explain unity-ui-build` and `explain ui-screen-adaptation` for the receiving game's native construction and 4K layout contract.
+Resolve the current YoFaAssets owner and run `explain ui-split` for extracting or supplementing artwork. Use the accepted artwork composition, its saved coordinates and any approved aspect-specific artwork variants. Read `explain unity-ui-build` and `explain ui-screen-adaptation` for the receiving game's native construction and 4K layout contract.
 
 Hand over the accepted screen and state, exact source revision and SHA, original canvas and orientation, component IDs and files, parent/instance relationships, drawing order, source rectangles, alpha bounds, and the saved screen variants or composition metadata that apply. Record shared sources once and retain a placement for each required instance. Use the same accepted art when changing layout alone. Route missing art or an authored variant back to `ui-split` for the affected component and state.
 
@@ -13,6 +13,13 @@ The split workflow can finish at its accepted artwork handoff. Unity can start f
 Bind the accepted source revision, original canvas, each selected state, editable source and actual component files. Read the whole relevant atlas and semantic layout before implementing the first page. Record each component's role, version, decoded dimensions, alpha and source rectangle. Identify repeated instances, shared art and independently sourced children. Bind each instance to its actual parent, drawing order, state and input. Reuse one accepted image where the image is genuinely shared while preserving independent instances and behaviors.
 
 Distinguish the design viewport from an atlas sheet, cropped panel or component packing canvas. Record the full image and visible alpha area separately. Derive target pixels from the design scale and expected display size. Preserve the source identity, maximum projected size and center or anchor relation for every accepted derivative. Use the current approved revision of each selected component, including a deliberate selection of an older revision.
+
+## Size UI artwork
+
+1. Identify the game, screen, state and actual element that paints the artwork. Read the game's `PanelSettings`, UXML, USS and runtime sizing rules, or the existing `CanvasScaler` and `RectTransform` owners. Measure the element's artwork box after padding and insets. Compare an accepted same-game asset in the same visual role and record its painted bounds and alignment. Record the hit box separately.
+2. Use the game's declared reference viewport and orientation. A 4K mobile reference is 2160 × 3840 in portrait or 3840 × 2160 in landscape. Convert the artwork's logical dimensions with the receiving layout's effective pixels per unit at that reference, applied once. For example, a 1280 × 720 layout drawn at 3840 × 2160 has 3 pixels per layout unit. A 64 × 40 artwork box then has a 192 × 120 pixel footprint. Check the largest supported use across states and viewports when choosing export and import resolution.
+3. Set the target canvas and visible bounds before generating or splitting. For a fixed image use its intended fit, aspect ratio and padding inside the artwork box. For a sliced or tiled backing, size the reusable source from its border cuts and center period, then verify the expanded painted bounds at the control. Apply the Assets crop and pixel-delta check to the corresponding source or projected bounds. [Backing sizing](#resize-buttons-and-panels) · [Assets intake](../../unity-assets-skill/SKILL.md#admit-artwork-and-textures)
+4. Check the mounted UI at the baseline and largest supported use. Compare the visible edges, center or anchor offsets and peer spacing against the reference UI. Verify that the image fits the intended region, with its aspect and borders intact and with no visible clipping or loss of needed detail.
 
 ## Composable imagery
 

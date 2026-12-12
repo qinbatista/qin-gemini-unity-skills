@@ -1,6 +1,6 @@
 ---
 name: unity-effects-skill
-description: Create Unity gameplay effects with VFX Graph and Shader Graph. Budget particles and group emission, forces, contact events and live inputs in one editable graph. Simulate 2D water flow and water spells with persistent GPU parcels, surface waves and shallow-water channels. Replay individual water bodies, collisions, inlets and hits through an XY gameplay camera. Author animated sky and spell materials, adapt Particle System references, animate each visible part, and compare native playback with the original.
+description: Create and verify Unity particle effects, VFX Graphs, Shader Graphs, animated materials, 2D water simulations and spells.
 ---
 
 # Unity Effects
@@ -14,6 +14,8 @@ Treat the Skill's methods as adaptable defaults. Use the approach that best fits
 Read the selected headings by link or [section reader](../unity-code-skill/scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
 
 For linked work select `explain game-effect` for references, the effect profile and library handoff. Bind the effect or material, trigger, camera, scale, renderer and target. For a change [verify the native result](#verify-the-native-result).
+
+When a preview works but gameplay differs, compare the same effect instance at the same elapsed time under the gameplay camera. Check the emitter, material overrides and render layer before retuning the effect.
 
 ## Scope one subject
 

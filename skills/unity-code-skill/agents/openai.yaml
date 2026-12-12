@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity Code"
+  short_description: "Implement gameplay, review C# and route Unity tasks"
+  default_prompt: "Use $unity-code-skill to trace how this game saves player progress and check for lost updates."

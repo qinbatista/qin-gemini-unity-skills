@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity Performance"
+  short_description: "Reduce runtime costs and tune mobile frame pacing"
+  default_prompt: "Use $unity-performance-skill to measure recurring allocations in this update loop and verify a fix."

@@ -115,7 +115,7 @@ def read_bundle(content, member, out, issues, sidecars):
     env = UnityPy.Environment(fs=MemoryFileSystem(), path="")
     for name, data in sidecars:
         env.load_file(data, name=name)
-    package_file = env.load_file(content, name=PurePosixPath(member["path"]).name)
+    package_file = env.load_file(content, name=PurePosixPath(member.get("logicalPath", member["path"])).name)
     files = list(env.assets)
     if not files:
         raise ValueError("No serialized Unity files found")

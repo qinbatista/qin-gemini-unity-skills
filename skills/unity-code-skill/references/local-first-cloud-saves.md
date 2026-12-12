@@ -2,7 +2,7 @@
 
 ## Implement a local-first save
 
-Use this when a ScriptableObject interacts with a server and requires local persistence with startup remote alignment. First [choose the owner for server data](so-data-controller.md#choose-the-owner-for-server-data) and apply the [UI-direct SO interaction and server rollback rules](so-data-controller.md#ui-direct-so-interaction-local-persistence-and-server-rollback). UI always interacts directly with the local SO and never waits for server receipts. Keep coin/cash purchase exchanges inside Unity Cloud Code under their [authoritative transaction contract](unity-service-integration.md#purchase-and-durable-side-effects) so one client request settles remotely and returns the authoritative final balances; roll back local optimistic changes if server sync fails. See the [Gold Panner case study](so-gold-panner-case.md).
+Use this for a persistent ScriptableObject with a local save and optional cloud synchronization. First [choose the data owner](so-data-controller.md#choose-the-owner-for-server-data). Follow the [startup restore rules](so-data-controller.md#restore-server-backed-sos-once-per-binding). UI reads the runtime SO while the data owner commits and synchronizes it. Apply the [transaction outcome rules](so-data-controller.md#reconcile-writes-by-their-outcome) when a command spends or grants server-authoritative value. [Gold Panner case study](so-gold-panner-case.md)
 
 ### Own one save per domain
 

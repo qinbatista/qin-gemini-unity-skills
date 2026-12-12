@@ -49,8 +49,11 @@ def markdown_headings(lines):
 
 def read_topic(domain, address):
     """Resolve a menu-relative link and return its text, outline or scoped section."""
-    if not re.fullmatch(r"[a-z0-9-]+", domain):
-        raise ValueError("Use a domain name from the task menu.")
+    skill = re.fullmatch(r"\$?(?:qin-unity-skills:)?unity-([a-z0-9-]+)-skill", domain)
+    if skill:
+        domain = skill[1]
+    elif not re.fullmatch(r"[a-z0-9-]+", domain):
+        raise ValueError("Use a Unity domain or a Skill name from this pack.")
     owner = PACK / f"unity-{domain}-skill"
     if not (owner / "SKILL.md").is_file():
         raise ValueError(f"Unknown Unity domain: {domain}")
@@ -88,7 +91,7 @@ def read_topic(domain, address):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("domain", nargs="?", help="Domain such as assets or ui, or a #heading in the task menu")
+    parser.add_argument("domain", nargs="?", help="Domain, installed Skill name or #heading in the task menu")
     parser.add_argument("link", nargs="?", help="Link from the domain entry, including its #heading")
     args = parser.parse_args()
     domain = args.domain or "#choose-by-task"

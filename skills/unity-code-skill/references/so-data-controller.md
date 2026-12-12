@@ -16,19 +16,26 @@ For a new match score with no data owner, the server writes the score SO and a c
 
 ## UI-direct SO interaction, local persistence and server rollback
 
-Regardless of storage mode (`None`, `LocalFile`, `DirectAccess`, `DirectAccessOnline`, `LocalFileOnline`, `RealtimeOnline`), **game UI interacts directly with the ScriptableObject and never waits for server receipts**.
+Bind the HUD and page controllers to the shared runtime SO. Read its current values, subscribe to changes and invoke its commands on the Unity thread. Let the data owner handle persistence and asynchronous provider requests so routine interaction and navigation can continue while a receipt is pending.
 
-1. **Direct UI-to-SO boundary**: UI reads display values directly from the shared runtime SO and calls its local mutation/command methods directly. Never block UI controls, navigation, or animations awaiting a backend HTTP response on routine mutations or exchanges.
-2. **Mandatory local persistence for every server-interacting SO**: Every SO that communicates with a server MUST maintain an encrypted local persisted copy under its account/environment/slot scope. On first startup (or account bind), the SO loads its local copy immediately so UI renders without stalling, aligns all fields with the remote server once, and saves the aligned authoritative SO copy locally.
-3. **Optimistic local settlement, recorded mutation journal and full rollback**: All in-game data additions, deductions, exchanges and purchases execute directly against the local SO just like a local database:
-   - Validate locally, settle immediately in memory and local persistence, and fire `DataChanged`/`Changed` so UI flows run smoothly with zero stall.
-   - Record every settled mutation/transaction (operation ID, resource/field deltas and pre-change rollback baseline) in the SO's local pending journal.
-   - Immediately trigger background sync to the server.
-   - **Sync succeeded**: Confirm and retire the journal entry, reconcile the local SO to the server's authoritative final settled data, and save locally.
-   - **Sync failed**: Roll back **every value change** from that failed sync to the pre-change authoritative baseline, persist the reverted state locally, and notify UI (`DataChanged`/`StorageFailed`/`Changed`) so every counter and item reverts truthfully.
-4. **Server-authoritative coin and purchase exchanges in Unity Cloud Code**: Implement all coin/cash purchase and exchange rules inside Unity Cloud Code on the server. The client submits **one single idempotent request** (`operationId` + request parameters); the server executes the complete settlement remotely under atomic compare-and-swap and returns the real, authoritative current final settled data.
+### Restore server-backed SOs once per binding
 
-See the [Gold Panner SO case study](so-gold-panner-case.md) for the complete production implementation (`PlayerData.asset`, `PlayerTransactions.asset`, `GoldRushWallet` Cloud Code, HUD and shop bindings).
+Identify the persistent server-backed domains the game restores at startup. Map each domain to its runtime SO, provider record and owning reader and writer. Give each field one cloud owner. Dependent SOs and views read that owner's value, such as the gameplay coin balance shared by inventory, shops and the HUD.
+
+1. Load the account-scoped encrypted device snapshots for first paint and offline play. Authored configuration and other device-only values stay local.
+2. After local readiness and authentication, start one logical restore per declared startup domain for the active provider, environment, account and slot. Start all independent restores before awaiting their results. Share in-flight work across startup callers and guard late results from superseded bindings. A single restore can read a file head and its referenced payload.
+3. Preserve the usable local snapshot on a read failure. Completed domains stay restored and recovery retries only the failed domains. Apply accepted data through the owner with its normal persistence and change notification.
+4. After startup, scope each synchronization to an owning gameplay edit, an explicit refresh or recovery. Opening or revisiting a view reads the runtime SO. Honor separately declared live subscriptions and lifecycle refresh policies.
+
+Verify the actual startup entry with one delayed provider reply. Count a single logical restore for each domain and check that the other restores begin while the reply is pending. Reenter the affected views and check the request counts. Fail one startup read and verify local readback and recovery of only that domain.
+
+### Reconcile writes by their outcome
+
+- For [local-first progress saves](local-first-cloud-saves.md#commit-locally-then-synchronize), record the local commit and synchronize it asynchronously. Keep the committed save and pending operation through a network failure, and reconcile conflicts or uncertain receipts at the owning checkpoint.
+- For an optimistic server-authoritative transaction, record its stable operation ID, affected values and rollback baseline before sending the request. Publish the provisional values through the SO. Submit one idempotent operation to the authority, such as Unity Cloud Code, to settle the complete transaction and return its authoritative result.
+- On acceptance, apply the receipt, persist the confirmed result and retire the journal entry. On definitive rejection, undo all of that operation's provisional changes, persist the rollback and notify the UI. Preserve unrelated and later changes. On timeout or a lost receipt, retain the same operation ID for receipt lookup or safe retry, even when the UI restores its confirmed values while recovery is pending.
+
+See the [Gold Panner SO case study](so-gold-panner-case.md) for the shared HUD, gameplay restore and independent paid wallet.
 
 ## Choose one mode per domain
 

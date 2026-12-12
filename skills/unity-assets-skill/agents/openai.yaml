@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity Assets"
+  short_description: "Manage Unity assets, sprite imports and texture formats"
+  default_prompt: "Use $unity-assets-skill to check this sprite’s import settings and verify its size in the scene."

@@ -9,6 +9,8 @@ import zipfile
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
 
+from UnityPy.helpers.ImportHelper import FileType, check_file_type
+
 from artwork_sources import bind_artwork_sources
 from asset_groups import scene_payloads
 from build_sources import build_source_sizes, load_evidence, sha_file, source_hints
@@ -22,6 +24,7 @@ CATEGORIES = ("sceneArt", "animation", "images", "audio", "video", "scenes", "ma
               "data", "components", "files")
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".tga", ".bmp", ".tif", ".tiff", ".psd", ".psb"}
 NATIVE_DATA = {"globalgamemanagers", "unity default resources", "unity_builtin_extra", "resources.assets"}
+SPLIT_MEMBER = re.compile(r"(.+)\.split(\d+)$", re.I)
 
 
 def native_container(name, signature):
@@ -85,6 +88,28 @@ def merge_sets(target, additions):
         target[key].update(values)
 
 
+def logical_members(entries):
+    files, fragments, ambiguous = {}, defaultdict(list), []
+    for entry in entries:
+        split = SPLIT_MEMBER.fullmatch(entry.filename)
+        if split:
+            fragments[split[1]].append((int(split[2]), entry))
+        else:
+            files[entry.filename] = [entry]
+    for name, group in fragments.items():
+        ordered = sorted(group, key=lambda part: part[0])
+        parts = [entry for _, entry in ordered]
+        if name in files or any(index != part[0] for index, part in enumerate(ordered)):
+            ambiguous.extend(parts)
+        else:
+            files[name] = parts
+    return files, ambiguous
+
+
+def read_parts(archive, entries):
+    return b"".join(archive.read(entry) for entry in entries)
+
+
 def scan(package, out):
     members, rows, issues = [], [], []
     paths, resources = defaultdict(set), defaultdict(set)
@@ -92,30 +117,46 @@ def scan(package, out):
         all_names = archive.namelist()
         if len(all_names) != len(set(all_names)):
             raise ValueError("Duplicate archive member names make this build ambiguous")
-        names = set(all_names)
-        for info in archive.infolist():
-            if info.is_dir():
-                continue
+        entries = [entry for entry in archive.infolist() if not entry.is_dir()]
+        for info in entries:
             ix = len(members)
-            member = {"id": ix, "path": info.filename, "zipBytes": info.compress_size,
-                      "fileBytes": info.file_size, "crc32": f"{info.CRC:08x}"}
-            members.append(member)
-            with archive.open(info) as source:
+            members.append({"id": ix, "path": info.filename, "zipBytes": info.compress_size,
+                            "fileBytes": info.file_size, "crc32": f"{info.CRC:08x}"})
+        by_path = {member["path"]: member for member in members}
+        files, ambiguous = logical_members(entries)
+        for part in ambiguous:
+            member = by_path[part.filename]
+            issues.append({"scope": "split container", "member": member["id"], "error": "Missing or ambiguous split parts"})
+            rows.append(loose_row(archive, part, member, out))
+
+        for name, parts in files.items():
+            physical = [by_path[part.filename] for part in parts]
+            member = physical[0]
+            ix = member["id"]
+            if name != member["path"]:
+                member["logicalPath"] = name
+                member["splitMemberIds"] = [part["id"] for part in physical]
+            with archive.open(parts[0]) as source:
                 signature = source.read(16)
-            if re.search(r"\.split\d+$", info.filename, re.I):
-                issues.append({"scope": "split container", "member": ix, "error": "Split Unity data needs reassembly"})
-                rows.append(loose_row(archive, info, member, out))
+            path = PurePosixPath(name)
+            native = native_container(name, signature)
+            content = None
+            # Recent Players can emit serialized files named only by a content hash.
+            if not native and path.parent.name.casefold() == "data" and re.fullmatch(r"[0-9a-f]{32}", path.name, re.I):
+                content = read_parts(archive, parts)
+                native = check_file_type(content)[0] in {FileType.AssetsFile, FileType.BundleFile}
+            if not native:
+                rows.extend(loose_row(archive, part, by_path[part.filename], out) for part in parts)
                 continue
-            if not native_container(info.filename, signature):
-                rows.append(loose_row(archive, info, member, out))
-                continue
-            member["container"] = "addressables" if "/aa/" in "/" + info.filename.lower() else "player/bundle"
-            content = archive.read(info)
+            kind = "addressables" if "/aa/" in "/" + name.lower() else "player/bundle"
+            for part in physical:
+                part["container"] = kind
+            if content is None:
+                content = read_parts(archive, parts)
             try:
-                path = PurePosixPath(info.filename)
                 siblings = {str(path) + ".resS", str(path) + ".resource", str(path.with_suffix(".resource")),
-                            str(path.with_suffix(".resS"))} & names
-                sidecars = ((PurePosixPath(p).name, archive.read(p)) for p in sorted(siblings))
+                            str(path.with_suffix(".resS"))} & files.keys()
+                sidecars = ((PurePosixPath(p).name, read_parts(archive, files[p])) for p in sorted(siblings))
                 objects, keys, res = read_bundle(content, member, out, issues, sidecars)
                 rows.extend(objects)
                 merge_sets(paths, keys)
