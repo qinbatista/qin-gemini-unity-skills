@@ -45,7 +45,7 @@ html[data-workspace-appearance] {
 }
 .summary, .identity, .summary-actions { gap: 8px; }
 .summary { padding: 6px 12px; font-family: system-ui, sans-serif; }
-.identity { display: flex; min-width: 0; flex: 0 1 auto; }
+.identity { display: flex; align-items: center; min-width: 0; flex: 0 1 auto; }
 #title { font: 650 16px/22px system-ui, sans-serif; }
 #build { font: 500 13px/20px system-ui, sans-serif; flex-shrink: 0; }
 .summary-actions { flex: 1 0 auto; }
@@ -60,7 +60,7 @@ html[data-workspace-appearance] {
   cursor: pointer;
 }
 .summary button:hover, #detail-body button:hover { background: var(--hover); }
-#package-info { height: 36px; gap: 5px; background: transparent; border-color: transparent; padding: 7px 8px; }
+#package-info { align-items: center; height: 36px; gap: 5px; background: transparent; border-color: transparent; padding: 7px 8px; }
 #package-info:hover { background: var(--hover); }
 #package-label { font-size: 13px; }
 #package-size { font-size: 16px; font-weight: 650; }
@@ -68,7 +68,7 @@ html[data-workspace-appearance] {
 #asset-categories { width: 100%; text-overflow: ellipsis; }
 #asset-categories option { background: #151a24; }
 .scene-caption { display: none; }
-#scene-id { padding-inline: 6px; display: flex; justify-content: center; gap: 5px; width: 102px; }
+#scene-id { padding-inline: 6px; display: flex; align-items: center; justify-content: center; gap: 5px; width: 102px; }
 .guid { font-family: ui-monospace, monospace; }
 #open-project { margin-left: auto; display: flex; align-items: center; justify-content: center; gap: 8px; width: 82px; }
 #open-project::before {
@@ -99,7 +99,7 @@ html[data-workspace-appearance] {
   .summary-actions { gap: 4px; }
   .identity { max-width: 24vw; }
   #title { font-size: 14px; }
-  #package-info { flex-direction: column; justify-content: center; align-items: flex-start; gap: 0; padding: 0; }
+  #package-info { flex-direction: column; justify-content: center; gap: 0; padding: 0; }
   #package-label { font-size: 10px; line-height: 12px; }
   #package-size { font-size: 14px; line-height: 16px; }
   .category-picker { flex: 0 0 46px; min-width: 0; }
